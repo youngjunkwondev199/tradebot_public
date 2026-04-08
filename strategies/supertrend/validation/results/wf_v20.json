@@ -1,0 +1,44 @@
+{
+  "run_timestamp": "2026-04-04T03:19:27.636308+00:00",
+  "version": "v20",
+  "strategy_class": "SupertrendV20",
+  "symbol": "ETHUSDT",
+  "timeframe": "1h",
+  "is_period": {
+    "start": "2017-01-01",
+    "end": "2023-12-31"
+  },
+  "oos_period": {
+    "start": "2024-01-01",
+    "end": "2026-04-01"
+  },
+  "is_metrics": {
+    "n_trades": 380,
+    "total_return_pct": 3045.71,
+    "sharpe": 1.357,
+    "max_drawdown_pct": 24.03,
+    "win_rate": 45.0,
+    "profit_factor": 1.798
+  },
+  "oos_metrics": {
+    "n_trades": 143,
+    "total_return_pct": 44.7,
+    "sharpe": 0.56,
+    "max_drawdown_pct": 22.53,
+    "win_rate": 37.06,
+    "profit_factor": 1.312
+  },
+  "wfe_ratio": 0.413,
+  "acceptance_criteria": {
+    "min_sharpe": 0.8,
+    "max_drawdown": 0.25,
+    "min_trades": 10
+  },
+  "acceptance_results": {
+    "sharpe_pass": false,
+    "drawdown_pass": true,
+    "min_trades_pass": true,
+    "overall_pass": false
+  },
+  "verdict": "FAIL"
+}

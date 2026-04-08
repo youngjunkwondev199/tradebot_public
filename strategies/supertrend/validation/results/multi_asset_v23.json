@@ -1,0 +1,93 @@
+{
+  "run_timestamp": "2026-04-07T06:43:00.635084+00:00",
+  "version": "v23",
+  "strategy_class": "SupertrendV23",
+  "strategy_module": "strategies.supertrend.research.versions.v23_atr77_class",
+  "timeframe": "1h",
+  "oos_period": {
+    "start": "2024-01-01",
+    "end": "2026-04-01"
+  },
+  "assets": [
+    "ETHUSDT",
+    "BTCUSDT",
+    "SOLUSDT",
+    "UNIUSDT"
+  ],
+  "asset_results": {
+    "ETHUSDT": {
+      "metrics": {
+        "n_trades": 173,
+        "total_return_pct": 39.96,
+        "sharpe": 0.455,
+        "max_drawdown_pct": 38.08,
+        "win_rate": 36.42,
+        "profit_factor": 1.214
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "BTCUSDT": {
+      "metrics": {
+        "n_trades": 160,
+        "total_return_pct": 18.96,
+        "sharpe": 0.363,
+        "max_drawdown_pct": 20.96,
+        "win_rate": 36.25,
+        "profit_factor": 1.154
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "SOLUSDT": {
+      "metrics": {
+        "n_trades": 155,
+        "total_return_pct": 75.89,
+        "sharpe": 0.743,
+        "max_drawdown_pct": 25.11,
+        "win_rate": 43.23,
+        "profit_factor": 1.314
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "UNIUSDT": {
+      "metrics": {
+        "n_trades": 167,
+        "total_return_pct": -38.77,
+        "sharpe": -0.113,
+        "max_drawdown_pct": 46.14,
+        "win_rate": 32.93,
+        "profit_factor": 0.95
+      },
+      "acceptance": {
+        "profit_factor_pass": false,
+        "drawdown_pass": false,
+        "asset_pass": false
+      }
+    }
+  },
+  "n_passing": 3,
+  "eth_overfit_flag": false,
+  "acceptance_criteria": {
+    "min_profit_factor": 1.0,
+    "max_drawdown_pct": 40.0,
+    "min_assets_passing": 3
+  },
+  "verdict": "PASS",
+  "prior_comparison": {
+    "prior_version": "v22",
+    "prior_file": "multi_asset_v22.json",
+    "prior_n_passing": 4,
+    "regression": true
+  }
+}

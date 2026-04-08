@@ -1,0 +1,322 @@
+"""
+Order manager: paper simulation and live exchange order placement.
+
+Paper mode: fills are simulated at next-bar prices without exchange calls.
+Live mode: uses ccxt.binanceusdm() to place/cancel orders on Binance Futures.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timezone, timedelta
+
+import pandas as pd
+
+from orchestrator.config import PAPER_MODE
+from orchestrator.portfolio_state import PortfolioState
+from orchestrator.execution.risk_manager import RiskManager
+
+logger = logging.getLogger(__name__)
+
+_SLIPPAGE = 0.0005   # 0.05% simulated slippage for paper market orders
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class OrderManager:
+    """Places and tracks orders — paper or live."""
+
+    def __init__(
+        self,
+        portfolio_state: PortfolioState,
+        risk_manager: RiskManager,
+        paper_mode: bool = PAPER_MODE,
+        api_key: str = "",
+        secret: str = "",
+    ):
+        self.ps          = portfolio_state
+        self.rm          = risk_manager
+        self.paper_mode  = paper_mode
+        self._exchange   = None
+
+        if not paper_mode:
+            self._exchange = self._init_exchange(api_key, secret)
+
+    # ── Exchange init (live only) ─────────────────────────────────────────────
+
+    @staticmethod
+    def _init_exchange(api_key: str, secret: str):
+        import ccxt
+        return ccxt.binanceusdm({
+            "apiKey": api_key,
+            "secret": secret,
+            "enableRateLimit": True,
+            "options": {"defaultType": "future"},
+        })
+
+    # ── Signal dispatcher ─────────────────────────────────────────────────────
+
+    def process_signal(
+        self,
+        signal: dict,
+        next_bar: dict | None = None,
+    ) -> None:
+        """
+        Process a signal dict returned by a signal_generator.
+
+        Args:
+            signal:   Signal dict from signal_generator.get_signal()
+            next_bar: {open, high, low, close, timestamp} of the bar AFTER the
+                      signal bar. Used by paper simulator for market fill price.
+                      May be None for close/update signals or when live.
+        """
+        action   = signal.get("action", "none")
+        symbol   = signal["symbol"]
+        strategy = signal["strategy"]
+
+        if action in ("enter_long", "enter_short"):
+            self._handle_entry(signal, next_bar)
+
+        elif action == "close":
+            self._handle_close(signal)
+
+        elif action == "update_sl":
+            self._handle_update_sl(signal)
+
+        elif action == "cancel_pending":
+            self._handle_cancel_pending(symbol, strategy)
+
+    # ── Entry ─────────────────────────────────────────────────────────────────
+
+    def _handle_entry(self, signal: dict, next_bar: dict | None) -> None:
+        symbol      = signal["symbol"]
+        strategy    = signal["strategy"]
+        entry_type  = signal["entry_type"]     # "market" | "limit"
+        entry_price = signal["entry_price"]
+        atr         = signal["atr_at_signal"]
+        sl_price    = signal["sl_price"]
+        tp_levels   = signal.get("tp_levels", [])
+        side        = "long" if signal["action"] == "enter_long" else "short"
+
+        allowed, reason = self.rm.is_trade_allowed(symbol, strategy)
+        if not allowed:
+            logger.info("SKIP %s %s: %s", strategy.upper(), symbol, reason)
+            return
+
+        size_usdt = self.rm.size_position(entry_price, sl_price)
+        if size_usdt < 1.0:
+            logger.info("SKIP %s %s: position size too small (%.2f)", strategy, symbol, size_usdt)
+            return
+
+        tp_price       = tp_levels[0]["price"] if tp_levels else None
+        half_tp_price  = tp_price if strategy == "supertrend" else None
+
+        if entry_type == "market":
+            fill_price = self._fill_market(symbol, side, size_usdt, next_bar)
+            if fill_price is None:
+                return
+            sl_order_id = self._place_stop_market(symbol, side, sl_price) if not self.paper_mode else None
+            self.ps.open_position(
+                symbol=symbol, strategy=strategy, side=side,
+                entry_price=fill_price, full_size_usdt=size_usdt,
+                atr_at_entry=atr, sl_price=sl_price,
+                tp_price=tp_price, half_tp_price=half_tp_price,
+                sl_order_id=sl_order_id,
+            )
+
+        elif entry_type == "limit":
+            expiry_bar_time = _expiry_time(signal.get("order_expiry_bars", 5), "4h")
+            order_id = self._place_limit(symbol, side, size_usdt, entry_price)
+            self.ps.place_pending_order(
+                symbol=symbol, strategy=strategy,
+                order_type=f"limit_{side}", limit_price=entry_price,
+                expiry_bar_time=expiry_bar_time, size_usdt=size_usdt,
+                atr_at_placement=atr, exchange_order_id=order_id,
+            )
+
+    def _fill_market(
+        self, symbol: str, side: str, size_usdt: float, next_bar: dict | None
+    ) -> float | None:
+        """Simulate or execute a market fill. Returns fill price or None on failure."""
+        if self.paper_mode:
+            if next_bar is None:
+                logger.warning("Paper market fill: next_bar is None for %s", symbol)
+                return None
+            slippage = _SLIPPAGE if side == "long" else -_SLIPPAGE
+            return float(next_bar["open"]) * (1 + slippage)
+        else:
+            try:
+                qty = size_usdt / self._get_last_price(symbol)
+                order = self._exchange.create_market_order(
+                    symbol, "buy" if side == "long" else "sell", qty
+                )
+                return float(order["average"] or order["price"])
+            except Exception as exc:
+                logger.error("Market order failed %s: %s", symbol, exc)
+                return None
+
+    def _place_stop_market(self, symbol: str, side: str, sl_price: float) -> str | None:
+        """Place a STOP_MARKET protective order on Binance (live only). Returns order ID."""
+        try:
+            order = self._exchange.create_order(
+                symbol,
+                "STOP_MARKET",
+                "sell" if side == "long" else "buy",
+                0,
+                params={"stopPrice": sl_price, "reduceOnly": True, "closePosition": True},
+            )
+            logger.info("STOP_MARKET placed %s stop=%.4f id=%s", symbol, sl_price, order["id"])
+            return order["id"]
+        except Exception as exc:
+            logger.error("STOP_MARKET placement failed %s: %s", symbol, exc)
+            return None
+
+    def _place_limit(
+        self, symbol: str, side: str, size_usdt: float, price: float
+    ) -> str | None:
+        if self.paper_mode:
+            return None   # paper: tracked purely in DB
+        try:
+            qty = size_usdt / price
+            order = self._exchange.create_limit_order(
+                symbol, "buy" if side == "long" else "sell", qty, price
+            )
+            return order["id"]
+        except Exception as exc:
+            logger.error("Limit order failed %s: %s", symbol, exc)
+            return None
+
+    # ── Paper: check pending limit fills ─────────────────────────────────────
+
+    def check_pending_fills(self, symbol: str, strategy: str, bar: dict) -> None:
+        """
+        Call each 4h bar close to check if a pending limit order would fill.
+
+        Args:
+            symbol:   Symbol.
+            strategy: "reversion" (only strategy with limit entries).
+            bar:      Current bar dict {open, high, low, close, timestamp}.
+        """
+        if not self.paper_mode:
+            return   # live: exchange handles fills asynchronously
+
+        pending = self.ps.get_pending_order(symbol, strategy)
+        if pending is None:
+            return
+
+        side        = pending["order_type"].replace("limit_", "")
+        limit_price = pending["limit_price"]
+        filled      = (side == "long"  and float(bar["low"])  <= limit_price) or \
+                      (side == "short" and float(bar["high"]) >= limit_price)
+
+        if filled:
+            logger.info("PAPER FILL %s %s limit=%.4f", strategy.upper(), symbol, limit_price)
+            atr        = pending["atr_at_placement"]
+            size_usdt  = pending["size_usdt"]
+            sl_price   = (limit_price - 3.0 * atr) if side == "long" else (limit_price + 3.0 * atr)
+            tp_price   = (limit_price + 2.0 * atr) if side == "long" else (limit_price - 2.0 * atr)
+            self.ps.cancel_pending_order(symbol, strategy)
+            self.ps.open_position(
+                symbol=symbol, strategy=strategy, side=side,
+                entry_price=limit_price, full_size_usdt=size_usdt,
+                atr_at_entry=atr, sl_price=sl_price, tp_price=tp_price,
+            )
+
+    # ── Close ─────────────────────────────────────────────────────────────────
+
+    def _handle_close(self, signal: dict) -> None:
+        symbol    = signal["symbol"]
+        strategy  = signal["strategy"]
+        fraction  = signal["close_fraction"]
+        reason    = signal["close_reason"]
+        price     = signal["close_price"]
+
+        if reason == "half_tp":
+            self.ps.mark_half_tp(symbol, strategy)
+            self.ps.close_position(symbol, strategy, price, 0.5, reason)
+        else:
+            self.ps.close_position(symbol, strategy, price, fraction, reason)
+
+        if not self.paper_mode:
+            try:
+                pos = self.ps.get_state(symbol, strategy)
+                qty = (self.rm.risk_manager.capital * fraction) / price
+                self._exchange.create_market_order(
+                    symbol, "sell" if pos and pos.get("side") == "long" else "buy",
+                    qty, {"reduceOnly": True}
+                )
+            except Exception as exc:
+                logger.error("Close order failed %s: %s", symbol, exc)
+
+    # ── SL update ─────────────────────────────────────────────────────────────
+
+    def _handle_update_sl(self, signal: dict) -> None:
+        symbol    = signal["symbol"]
+        strategy  = signal["strategy"]
+        new_sl    = signal["new_sl_price"]
+        self.ps.update_sl(symbol, strategy, new_sl)
+
+        if not self.paper_mode and self._exchange:
+            pos = self.ps.get_state(symbol, strategy)
+            if pos and pos.get("sl_order_id"):
+                try:
+                    self._exchange.cancel_order(pos["sl_order_id"], symbol)
+                except Exception:
+                    pass
+            try:
+                new_order = self._exchange.create_order(
+                    symbol,
+                    "STOP_MARKET",
+                    "sell" if pos and pos.get("side") == "long" else "buy",
+                    0,
+                    params={"stopPrice": new_sl, "reduceOnly": True, "closePosition": True},
+                )
+                self.ps.set_sl_order_id(symbol, strategy, new_order["id"])
+                logger.info("SL replaced %s %s stop=%.4f new_id=%s",
+                            strategy.upper(), symbol, new_sl, new_order["id"])
+            except Exception as exc:
+                logger.error("Replace SL order failed %s %s: %s", strategy.upper(), symbol, exc)
+
+    # ── Cancel pending ────────────────────────────────────────────────────────
+
+    def _handle_cancel_pending(self, symbol: str, strategy: str) -> None:
+        pending = self.ps.get_pending_order(symbol, strategy)
+        if pending is None:
+            return
+        if not self.paper_mode and pending.get("exchange_order_id"):
+            try:
+                self._exchange.cancel_order(pending["exchange_order_id"], symbol)
+            except Exception as exc:
+                logger.warning("Cancel order failed %s: %s", symbol, exc)
+        self.ps.cancel_pending_order(symbol, strategy)
+        # Re-arm latch after order expiry
+        self.ps.set_latch(symbol, strategy, True)
+        logger.info("EXPIRED pending order %s %s — latch re-armed", strategy.upper(), symbol)
+
+    # ── Helpers ───────────────────────────────────────────────────────────────
+
+    def _get_last_price(self, symbol: str) -> float:
+        ticker = self._exchange.fetch_ticker(symbol)
+        return float(ticker["last"])
+
+    def sync_open_orders(self) -> None:
+        """On startup: reconcile DB positions with exchange state (live only)."""
+        if self.paper_mode or self._exchange is None:
+            return
+        logger.info("Syncing open orders with exchange...")
+        try:
+            self._exchange.options["warnOnFetchOpenOrdersWithoutSymbol"] = False
+            open_orders = self._exchange.fetch_open_orders()
+            logger.info("Exchange reports %d open orders", len(open_orders))
+            # TODO: full reconciliation logic for live phase
+        except Exception as exc:
+            logger.error("sync_open_orders failed: %s", exc)
+
+
+def _expiry_time(bars: int, interval: str) -> str:
+    """Calculate expiry timestamp string for a pending order."""
+    interval_seconds = {"1h": 3600, "4h": 14400, "1d": 86400}
+    delta = timedelta(seconds=interval_seconds.get(interval, 14400) * bars)
+    return (datetime.now(timezone.utc) + delta).isoformat()

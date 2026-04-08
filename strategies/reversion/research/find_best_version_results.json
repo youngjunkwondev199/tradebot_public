@@ -1,0 +1,2567 @@
+{
+  "run_timestamp": "2026-04-07T12:35:00.505422+00:00",
+  "is": {
+    "ETHUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 20,
+          "total_return_pct": 33.42,
+          "sharpe": 1.719,
+          "max_drawdown_pct": 21.62,
+          "win_rate": 75.0,
+          "profit_factor": 1.806
+        },
+        "gated": {
+          "n_trades": 9,
+          "total_return_pct": -6.34,
+          "sharpe": -0.312,
+          "max_drawdown_pct": 17.65,
+          "win_rate": 66.67,
+          "profit_factor": 0.885
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 31,
+          "total_return_pct": 48.82,
+          "sharpe": 1.462,
+          "max_drawdown_pct": 24.67,
+          "win_rate": 74.19,
+          "profit_factor": 1.624
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": 0.68,
+          "sharpe": 0.332,
+          "max_drawdown_pct": 17.65,
+          "win_rate": 66.67,
+          "profit_factor": 1.127
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 3,
+          "total_return_pct": -9.98,
+          "sharpe": -3.408,
+          "max_drawdown_pct": 0.89,
+          "win_rate": 33.33,
+          "profit_factor": 0.172
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": -9.98,
+          "sharpe": -3.408,
+          "max_drawdown_pct": 0.89,
+          "win_rate": 33.33,
+          "profit_factor": 0.172
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 31,
+          "total_return_pct": 85.95,
+          "sharpe": 2.07,
+          "max_drawdown_pct": 22.0,
+          "win_rate": 58.06,
+          "profit_factor": 1.908
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": 31.98,
+          "sharpe": 2.449,
+          "max_drawdown_pct": 11.77,
+          "win_rate": 66.67,
+          "profit_factor": 2.213
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": 4.21,
+          "sharpe": 233.532,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 41646277.257
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 4.21,
+          "sharpe": 233.532,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 41646277.257
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 31,
+          "total_return_pct": 122.34,
+          "sharpe": 3.743,
+          "max_drawdown_pct": 17.65,
+          "win_rate": 61.29,
+          "profit_factor": 4.791
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": 7.71,
+          "sharpe": 0.9,
+          "max_drawdown_pct": 17.65,
+          "win_rate": 50.0,
+          "profit_factor": 1.568
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 142,
+          "total_return_pct": 7531.6,
+          "sharpe": 5.65,
+          "max_drawdown_pct": 17.65,
+          "win_rate": 66.2,
+          "profit_factor": 9.362
+        },
+        "gated": {
+          "n_trades": 60,
+          "total_return_pct": 815.66,
+          "sharpe": 5.897,
+          "max_drawdown_pct": 17.65,
+          "win_rate": 71.67,
+          "profit_factor": 10.704
+        }
+      }
+    },
+    "BTCUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 29,
+          "total_return_pct": 61.37,
+          "sharpe": 2.234,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 75.86,
+          "profit_factor": 2.183
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 3.35,
+          "sharpe": 0.626,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 75.0,
+          "profit_factor": 1.261
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 39,
+          "total_return_pct": 45.64,
+          "sharpe": 1.362,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 71.79,
+          "profit_factor": 1.591
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": -1.23,
+          "sharpe": 0.208,
+          "max_drawdown_pct": 24.89,
+          "win_rate": 66.67,
+          "profit_factor": 1.077
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 7,
+          "total_return_pct": -9.21,
+          "sharpe": -0.634,
+          "max_drawdown_pct": 21.79,
+          "win_rate": 57.14,
+          "profit_factor": 0.785
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": -14.25,
+          "sharpe": -1.63,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 50.0,
+          "profit_factor": 0.538
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 39,
+          "total_return_pct": 44.31,
+          "sharpe": 1.26,
+          "max_drawdown_pct": 30.08,
+          "win_rate": 51.28,
+          "profit_factor": 1.51
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": -1.41,
+          "sharpe": 0.169,
+          "max_drawdown_pct": 17.9,
+          "win_rate": 41.67,
+          "profit_factor": 1.061
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 5,
+          "total_return_pct": -8.24,
+          "sharpe": -0.852,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 80.0,
+          "profit_factor": 0.684
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": -17.36,
+          "sharpe": -3.806,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 50.0,
+          "profit_factor": 0.138
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 39,
+          "total_return_pct": 63.92,
+          "sharpe": 1.878,
+          "max_drawdown_pct": 20.9,
+          "win_rate": 61.54,
+          "profit_factor": 2.15
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": -2.85,
+          "sharpe": 0.061,
+          "max_drawdown_pct": 24.89,
+          "win_rate": 50.0,
+          "profit_factor": 1.026
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 145,
+          "total_return_pct": 2853.46,
+          "sharpe": 4.775,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 68.28,
+          "profit_factor": 6.663
+        },
+        "gated": {
+          "n_trades": 63,
+          "total_return_pct": 450.45,
+          "sharpe": 4.564,
+          "max_drawdown_pct": 19.52,
+          "win_rate": 71.43,
+          "profit_factor": 6.454
+        }
+      }
+    },
+    "SOLUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 13.63,
+          "sharpe": 0.951,
+          "max_drawdown_pct": 32.7,
+          "win_rate": 66.67,
+          "profit_factor": 1.333
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": -9.49,
+          "sharpe": -0.896,
+          "max_drawdown_pct": 25.2,
+          "win_rate": 50.0,
+          "profit_factor": 0.743
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 21,
+          "total_return_pct": 29.28,
+          "sharpe": 1.258,
+          "max_drawdown_pct": 42.61,
+          "win_rate": 71.43,
+          "profit_factor": 1.469
+        },
+        "gated": {
+          "n_trades": 6,
+          "total_return_pct": -19.53,
+          "sharpe": -1.666,
+          "max_drawdown_pct": 36.21,
+          "win_rate": 50.0,
+          "profit_factor": 0.583
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 5,
+          "total_return_pct": 18.5,
+          "sharpe": 3.387,
+          "max_drawdown_pct": 10.07,
+          "win_rate": 80.0,
+          "profit_factor": 2.839
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 21,
+          "total_return_pct": 66.32,
+          "sharpe": 1.955,
+          "max_drawdown_pct": 41.82,
+          "win_rate": 66.67,
+          "profit_factor": 1.853
+        },
+        "gated": {
+          "n_trades": 6,
+          "total_return_pct": -12.32,
+          "sharpe": -0.482,
+          "max_drawdown_pct": 37.65,
+          "win_rate": 50.0,
+          "profit_factor": 0.849
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": -2.3,
+          "sharpe": -0.386,
+          "max_drawdown_pct": 10.07,
+          "win_rate": 50.0,
+          "profit_factor": 0.857
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 21,
+          "total_return_pct": 51.55,
+          "sharpe": 2.147,
+          "max_drawdown_pct": 36.21,
+          "win_rate": 61.9,
+          "profit_factor": 2.15
+        },
+        "gated": {
+          "n_trades": 6,
+          "total_return_pct": -33.5,
+          "sharpe": -5.177,
+          "max_drawdown_pct": 36.21,
+          "win_rate": 16.67,
+          "profit_factor": 0.102
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 78,
+          "total_return_pct": 2231.28,
+          "sharpe": 4.338,
+          "max_drawdown_pct": 26.27,
+          "win_rate": 67.95,
+          "profit_factor": 4.661
+        },
+        "gated": {
+          "n_trades": 28,
+          "total_return_pct": 161.61,
+          "sharpe": 2.969,
+          "max_drawdown_pct": 29.15,
+          "win_rate": 67.86,
+          "profit_factor": 2.866
+        }
+      }
+    },
+    "UNIUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 7,
+          "total_return_pct": 27.17,
+          "sharpe": 3.761,
+          "max_drawdown_pct": 6.83,
+          "win_rate": 71.43,
+          "profit_factor": 4.399
+        },
+        "gated": {
+          "n_trades": 6,
+          "total_return_pct": 22.26,
+          "sharpe": 3.384,
+          "max_drawdown_pct": 6.83,
+          "win_rate": 66.67,
+          "profit_factor": 3.871
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 11,
+          "total_return_pct": 84.72,
+          "sharpe": 6.516,
+          "max_drawdown_pct": 6.83,
+          "win_rate": 81.82,
+          "profit_factor": 9.562
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 38.99,
+          "sharpe": 4.539,
+          "max_drawdown_pct": 6.83,
+          "win_rate": 71.43,
+          "profit_factor": 5.67
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 1,
+          "total_return_pct": 2.78,
+          "sharpe": 197068286.053,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 27758850.072
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 2.78,
+          "sharpe": 197068286.053,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 27758850.072
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 11,
+          "total_return_pct": 60.0,
+          "sharpe": 3.068,
+          "max_drawdown_pct": 9.45,
+          "win_rate": 54.55,
+          "profit_factor": 3.051
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 29.2,
+          "sharpe": 2.439,
+          "max_drawdown_pct": 8.1,
+          "win_rate": 42.86,
+          "profit_factor": 2.694
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": -4.25,
+          "sharpe": -2.12,
+          "max_drawdown_pct": 6.83,
+          "win_rate": 50.0,
+          "profit_factor": 0.406
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": -4.25,
+          "sharpe": -2.12,
+          "max_drawdown_pct": 6.83,
+          "win_rate": 50.0,
+          "profit_factor": 0.406
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 11,
+          "total_return_pct": 98.27,
+          "sharpe": 8.712,
+          "max_drawdown_pct": 0.77,
+          "win_rate": 81.82,
+          "profit_factor": 94.419
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 49.18,
+          "sharpe": 6.587,
+          "max_drawdown_pct": 0.77,
+          "win_rate": 71.43,
+          "profit_factor": 55.986
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 70,
+          "total_return_pct": 2394.9,
+          "sharpe": 6.829,
+          "max_drawdown_pct": 18.79,
+          "win_rate": 70.0,
+          "profit_factor": 16.418
+        },
+        "gated": {
+          "n_trades": 32,
+          "total_return_pct": 556.47,
+          "sharpe": 9.76,
+          "max_drawdown_pct": 0.77,
+          "win_rate": 81.25,
+          "profit_factor": 256.441
+        }
+      }
+    },
+    "BNBUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 29,
+          "total_return_pct": 26.12,
+          "sharpe": 0.937,
+          "max_drawdown_pct": 38.52,
+          "win_rate": 68.97,
+          "profit_factor": 1.353
+        },
+        "gated": {
+          "n_trades": 12,
+          "total_return_pct": 14.3,
+          "sharpe": 1.221,
+          "max_drawdown_pct": 18.85,
+          "win_rate": 66.67,
+          "profit_factor": 1.486
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 36,
+          "total_return_pct": 78.69,
+          "sharpe": 1.576,
+          "max_drawdown_pct": 30.12,
+          "win_rate": 72.22,
+          "profit_factor": 1.665
+        },
+        "gated": {
+          "n_trades": 16,
+          "total_return_pct": 36.97,
+          "sharpe": 2.151,
+          "max_drawdown_pct": 13.4,
+          "win_rate": 75.0,
+          "profit_factor": 2.003
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 8,
+          "total_return_pct": 22.35,
+          "sharpe": 2.054,
+          "max_drawdown_pct": 10.47,
+          "win_rate": 75.0,
+          "profit_factor": 1.898
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": 3.77,
+          "sharpe": 1.087,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 66.67,
+          "profit_factor": 1.465
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 36,
+          "total_return_pct": 92.45,
+          "sharpe": 1.631,
+          "max_drawdown_pct": 30.37,
+          "win_rate": 58.33,
+          "profit_factor": 1.684
+        },
+        "gated": {
+          "n_trades": 16,
+          "total_return_pct": 83.34,
+          "sharpe": 3.562,
+          "max_drawdown_pct": 18.65,
+          "win_rate": 68.75,
+          "profit_factor": 3.18
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 5,
+          "total_return_pct": -12.68,
+          "sharpe": -0.836,
+          "max_drawdown_pct": 26.46,
+          "win_rate": 60.0,
+          "profit_factor": 0.755
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 6.08,
+          "sharpe": 431347907.672,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 60759253.24
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 36,
+          "total_return_pct": 129.6,
+          "sharpe": 2.803,
+          "max_drawdown_pct": 17.21,
+          "win_rate": 44.44,
+          "profit_factor": 3.716
+        },
+        "gated": {
+          "n_trades": 16,
+          "total_return_pct": 37.35,
+          "sharpe": 3.104,
+          "max_drawdown_pct": 9.36,
+          "win_rate": 43.75,
+          "profit_factor": 4.609
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 134,
+          "total_return_pct": 2537.84,
+          "sharpe": 3.661,
+          "max_drawdown_pct": 23.98,
+          "win_rate": 58.21,
+          "profit_factor": 4.468
+        },
+        "gated": {
+          "n_trades": 57,
+          "total_return_pct": 203.38,
+          "sharpe": 3.059,
+          "max_drawdown_pct": 24.33,
+          "win_rate": 59.65,
+          "profit_factor": 3.2
+        }
+      }
+    },
+    "XRPUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 34,
+          "total_return_pct": 103.33,
+          "sharpe": 1.875,
+          "max_drawdown_pct": 39.96,
+          "win_rate": 79.41,
+          "profit_factor": 1.93
+        },
+        "gated": {
+          "n_trades": 11,
+          "total_return_pct": 17.83,
+          "sharpe": 1.328,
+          "max_drawdown_pct": 36.72,
+          "win_rate": 81.82,
+          "profit_factor": 1.706
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 44,
+          "total_return_pct": 158.13,
+          "sharpe": 1.987,
+          "max_drawdown_pct": 40.66,
+          "win_rate": 79.55,
+          "profit_factor": 1.989
+        },
+        "gated": {
+          "n_trades": 17,
+          "total_return_pct": 16.57,
+          "sharpe": 1.018,
+          "max_drawdown_pct": 47.81,
+          "win_rate": 76.47,
+          "profit_factor": 1.483
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 12,
+          "total_return_pct": 62.77,
+          "sharpe": 3.566,
+          "max_drawdown_pct": 14.43,
+          "win_rate": 83.33,
+          "profit_factor": 3.017
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 23.58,
+          "sharpe": 21.287,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 223924989.363
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 44,
+          "total_return_pct": 194.21,
+          "sharpe": 2.118,
+          "max_drawdown_pct": 34.38,
+          "win_rate": 61.36,
+          "profit_factor": 1.971
+        },
+        "gated": {
+          "n_trades": 17,
+          "total_return_pct": 20.33,
+          "sharpe": 1.083,
+          "max_drawdown_pct": 33.31,
+          "win_rate": 58.82,
+          "profit_factor": 1.453
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 6,
+          "total_return_pct": -23.81,
+          "sharpe": -2.483,
+          "max_drawdown_pct": 25.5,
+          "win_rate": 50.0,
+          "profit_factor": 0.441
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 44,
+          "total_return_pct": 332.2,
+          "sharpe": 4.043,
+          "max_drawdown_pct": 21.32,
+          "win_rate": 65.91,
+          "profit_factor": 4.759
+        },
+        "gated": {
+          "n_trades": 17,
+          "total_return_pct": 75.71,
+          "sharpe": 3.685,
+          "max_drawdown_pct": 17.53,
+          "win_rate": 64.71,
+          "profit_factor": 4.498
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 130,
+          "total_return_pct": 8847.13,
+          "sharpe": 5.619,
+          "max_drawdown_pct": 17.53,
+          "win_rate": 65.38,
+          "profit_factor": 10.766
+        },
+        "gated": {
+          "n_trades": 47,
+          "total_return_pct": 305.87,
+          "sharpe": 4.495,
+          "max_drawdown_pct": 17.53,
+          "win_rate": 61.7,
+          "profit_factor": 7.364
+        }
+      }
+    },
+    "ADAUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 19,
+          "total_return_pct": 25.55,
+          "sharpe": 1.262,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 73.68,
+          "profit_factor": 1.534
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": -17.02,
+          "sharpe": -1.15,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 60.0,
+          "profit_factor": 0.66
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 29,
+          "total_return_pct": 40.62,
+          "sharpe": 1.246,
+          "max_drawdown_pct": 37.41,
+          "win_rate": 75.86,
+          "profit_factor": 1.515
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": -7.05,
+          "sharpe": -0.089,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 71.43,
+          "profit_factor": 0.969
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": -27.15,
+          "sharpe": -3.226,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 50.0,
+          "profit_factor": 0.291
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": -30.49,
+          "sharpe": -4.844,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 33.33,
+          "profit_factor": 0.164
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 29,
+          "total_return_pct": 89.46,
+          "sharpe": 1.983,
+          "max_drawdown_pct": 29.67,
+          "win_rate": 58.62,
+          "profit_factor": 1.861
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 12.37,
+          "sharpe": 1.303,
+          "max_drawdown_pct": 16.18,
+          "win_rate": 57.14,
+          "profit_factor": 1.555
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": -19.35,
+          "sharpe": -2.901,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 50.0,
+          "profit_factor": 0.267
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": -24.27,
+          "sharpe": -1722827431.184,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 0.0,
+          "profit_factor": 0.0
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 29,
+          "total_return_pct": 74.18,
+          "sharpe": 2.01,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 68.97,
+          "profit_factor": 2.074
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 7.54,
+          "sharpe": 1.021,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 71.43,
+          "profit_factor": 1.51
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 122,
+          "total_return_pct": 5224.59,
+          "sharpe": 4.822,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 72.13,
+          "profit_factor": 5.829
+        },
+        "gated": {
+          "n_trades": 38,
+          "total_return_pct": 225.72,
+          "sharpe": 3.66,
+          "max_drawdown_pct": 24.27,
+          "win_rate": 76.32,
+          "profit_factor": 3.814
+        }
+      }
+    },
+    "AVAXUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 14,
+          "total_return_pct": 17.5,
+          "sharpe": 1.118,
+          "max_drawdown_pct": 37.78,
+          "win_rate": 78.57,
+          "profit_factor": 1.471
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": -29.85,
+          "sharpe": -2.106,
+          "max_drawdown_pct": 30.6,
+          "win_rate": 60.0,
+          "profit_factor": 0.441
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 19,
+          "total_return_pct": 68.42,
+          "sharpe": 2.162,
+          "max_drawdown_pct": 34.92,
+          "win_rate": 84.21,
+          "profit_factor": 2.09
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": -10.93,
+          "sharpe": -0.098,
+          "max_drawdown_pct": 34.92,
+          "win_rate": 75.0,
+          "profit_factor": 0.964
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 6,
+          "total_return_pct": 56.28,
+          "sharpe": 13.692,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 467268927.104
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 17.55,
+          "sharpe": 8.563,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 170763483.918
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 20,
+          "total_return_pct": -28.45,
+          "sharpe": -0.593,
+          "max_drawdown_pct": 41.99,
+          "win_rate": 45.0,
+          "profit_factor": 0.83
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": -21.77,
+          "sharpe": -1.178,
+          "max_drawdown_pct": 23.2,
+          "win_rate": 50.0,
+          "profit_factor": 0.671
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 3,
+          "total_return_pct": 30.57,
+          "sharpe": 15.422,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 280635065.596
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 13.54,
+          "sharpe": 961491663.844,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 135434795.097
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 19,
+          "total_return_pct": 95.04,
+          "sharpe": 3.419,
+          "max_drawdown_pct": 17.41,
+          "win_rate": 68.42,
+          "profit_factor": 3.456
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 17.45,
+          "sharpe": 1.816,
+          "max_drawdown_pct": 17.41,
+          "win_rate": 62.5,
+          "profit_factor": 2.125
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 76,
+          "total_return_pct": 1693.44,
+          "sharpe": 4.929,
+          "max_drawdown_pct": 17.41,
+          "win_rate": 63.16,
+          "profit_factor": 6.675
+        },
+        "gated": {
+          "n_trades": 24,
+          "total_return_pct": 116.58,
+          "sharpe": 3.657,
+          "max_drawdown_pct": 17.41,
+          "win_rate": 58.33,
+          "profit_factor": 4.594
+        }
+      }
+    },
+    "DOTUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 6,
+          "total_return_pct": 28.89,
+          "sharpe": 3.578,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 83.33,
+          "profit_factor": 3.457
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": 32.6,
+          "sharpe": 10.795,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 299849401.08
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 28.26,
+          "sharpe": 2.363,
+          "max_drawdown_pct": 11.3,
+          "win_rate": 80.0,
+          "profit_factor": 2.255
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 37.7,
+          "sharpe": 9.704,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 338258098.995
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 75.51,
+          "sharpe": 4.582,
+          "max_drawdown_pct": 7.53,
+          "win_rate": 80.0,
+          "profit_factor": 5.075
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 59.62,
+          "sharpe": 9.704,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 507387148.492
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 39.09,
+          "sharpe": 5.055,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 60.0,
+          "profit_factor": 345134288.702
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 24.07,
+          "sharpe": 5.738,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 75.0,
+          "profit_factor": 228433196.246
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 65,
+          "total_return_pct": 607.05,
+          "sharpe": 5.348,
+          "max_drawdown_pct": 10.84,
+          "win_rate": 63.08,
+          "profit_factor": 10.889
+        },
+        "gated": {
+          "n_trades": 18,
+          "total_return_pct": 79.34,
+          "sharpe": 4.76,
+          "max_drawdown_pct": 8.13,
+          "win_rate": 72.22,
+          "profit_factor": 8.562
+        }
+      }
+    },
+    "LINKUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 17,
+          "total_return_pct": 99.89,
+          "sharpe": 2.857,
+          "max_drawdown_pct": 21.0,
+          "win_rate": 76.47,
+          "profit_factor": 2.628
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 32.84,
+          "sharpe": 6.517,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 318093279.114
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 25,
+          "total_return_pct": 235.69,
+          "sharpe": 3.643,
+          "max_drawdown_pct": 21.0,
+          "win_rate": 80.0,
+          "profit_factor": 3.229
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 51.54,
+          "sharpe": 4.609,
+          "max_drawdown_pct": 11.41,
+          "win_rate": 80.0,
+          "profit_factor": 5.15
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 6,
+          "total_return_pct": 58.92,
+          "sharpe": 5.327,
+          "max_drawdown_pct": 7.16,
+          "win_rate": 83.33,
+          "profit_factor": 8.135
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 28.16,
+          "sharpe": 1998856389.744,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 281556997.064
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 25,
+          "total_return_pct": 156.04,
+          "sharpe": 2.445,
+          "max_drawdown_pct": 28.16,
+          "win_rate": 60.0,
+          "profit_factor": 2.219
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": -7.57,
+          "sharpe": 0.071,
+          "max_drawdown_pct": 10.98,
+          "win_rate": 40.0,
+          "profit_factor": 1.026
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": -3.59,
+          "sharpe": -0.051,
+          "max_drawdown_pct": 21.0,
+          "win_rate": 75.0,
+          "profit_factor": 0.981
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 25,
+          "total_return_pct": 228.47,
+          "sharpe": 4.622,
+          "max_drawdown_pct": 15.86,
+          "win_rate": 64.0,
+          "profit_factor": 6.777
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 71.07,
+          "sharpe": 7.627,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 80.0,
+          "profit_factor": 587703106.03
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 99,
+          "total_return_pct": 2755.01,
+          "sharpe": 4.179,
+          "max_drawdown_pct": 17.77,
+          "win_rate": 62.63,
+          "profit_factor": 4.965
+        },
+        "gated": {
+          "n_trades": 28,
+          "total_return_pct": 317.54,
+          "sharpe": 6.006,
+          "max_drawdown_pct": 4.16,
+          "win_rate": 64.29,
+          "profit_factor": 26.892
+        }
+      }
+    }
+  },
+  "oos": {
+    "ETHUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 27.22,
+          "sharpe": 3.707,
+          "max_drawdown_pct": 7.02,
+          "win_rate": 80.0,
+          "profit_factor": 2.957
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 9.34,
+          "sharpe": 2.93,
+          "max_drawdown_pct": 5.98,
+          "win_rate": 75.0,
+          "profit_factor": 2.593
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 14,
+          "total_return_pct": 36.05,
+          "sharpe": 3.38,
+          "max_drawdown_pct": 7.3,
+          "win_rate": 78.57,
+          "profit_factor": 2.659
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 15.18,
+          "sharpe": 4.083,
+          "max_drawdown_pct": 5.98,
+          "win_rate": 80.0,
+          "profit_factor": 3.486
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": -1.52,
+          "sharpe": -0.578,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 50.0,
+          "profit_factor": 0.793
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": -5.98,
+          "sharpe": -424759501.197,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 0.0,
+          "profit_factor": 0.0
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 14,
+          "total_return_pct": 3.02,
+          "sharpe": 0.445,
+          "max_drawdown_pct": 17.8,
+          "win_rate": 42.86,
+          "profit_factor": 1.145
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 13.46,
+          "sharpe": 2.758,
+          "max_drawdown_pct": 3.99,
+          "win_rate": 60.0,
+          "profit_factor": 2.466
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 3,
+          "total_return_pct": 3.92,
+          "sharpe": 1.579,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 66.67,
+          "profit_factor": 1.717
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": -5.98,
+          "sharpe": -424759501.197,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 0.0,
+          "profit_factor": 0.0
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 14,
+          "total_return_pct": 37.13,
+          "sharpe": 3.877,
+          "max_drawdown_pct": 7.3,
+          "win_rate": 71.43,
+          "profit_factor": 3.415
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 22.51,
+          "sharpe": 11.095,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 80.0,
+          "profit_factor": 208591424.595
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 44,
+          "total_return_pct": 244.92,
+          "sharpe": 6.471,
+          "max_drawdown_pct": 7.02,
+          "win_rate": 77.27,
+          "profit_factor": 7.371
+        },
+        "gated": {
+          "n_trades": 21,
+          "total_return_pct": 108.22,
+          "sharpe": 11.183,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 76.19,
+          "profit_factor": 751428217.957
+        }
+      }
+    },
+    "BTCUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 5,
+          "total_return_pct": -4.05,
+          "sharpe": -1.14,
+          "max_drawdown_pct": 5.56,
+          "win_rate": 60.0,
+          "profit_factor": 0.675
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 4.01,
+          "sharpe": 284522502.047,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 40077567.195
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 13.77,
+          "sharpe": 2.548,
+          "max_drawdown_pct": 5.56,
+          "win_rate": 80.0,
+          "profit_factor": 2.202
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 18.04,
+          "sharpe": 55.932,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 168696515.092
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 19.47,
+          "sharpe": 3.172,
+          "max_drawdown_pct": 8.02,
+          "win_rate": 70.0,
+          "profit_factor": 2.556
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 27.99,
+          "sharpe": 55.932,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 253044772.638
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 20.77,
+          "sharpe": 4.706,
+          "max_drawdown_pct": 5.56,
+          "win_rate": 80.0,
+          "profit_factor": 4.5
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 18.04,
+          "sharpe": 55.932,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 168696515.092
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 53,
+          "total_return_pct": 250.09,
+          "sharpe": 10.345,
+          "max_drawdown_pct": 3.71,
+          "win_rate": 83.02,
+          "profit_factor": 30.204
+        },
+        "gated": {
+          "n_trades": 27,
+          "total_return_pct": 100.14,
+          "sharpe": 9.635,
+          "max_drawdown_pct": 3.71,
+          "win_rate": 85.19,
+          "profit_factor": 17.847
+        }
+      }
+    },
+    "SOLUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": 16.4,
+          "sharpe": 28.958,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 157972176.441
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 9.27,
+          "sharpe": 657952405.724,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 92678545.851
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 32.75,
+          "sharpe": 35.886,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 293827200.223
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 17.59,
+          "sharpe": 51.384,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 168860178.523
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 0.27,
+          "sharpe": 0.32,
+          "max_drawdown_pct": 7.62,
+          "win_rate": 50.0,
+          "profit_factor": 1.11
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": -16.18,
+          "sharpe": -51.384,
+          "max_drawdown_pct": 7.62,
+          "win_rate": 0.0,
+          "profit_factor": 0.0
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 23.35,
+          "sharpe": 9.896,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 75.0,
+          "profit_factor": 217645567.551
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 9.27,
+          "sharpe": 5.02,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 50.0,
+          "profit_factor": 92678545.851
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 48,
+          "total_return_pct": 414.96,
+          "sharpe": 7.558,
+          "max_drawdown_pct": 6.97,
+          "win_rate": 64.58,
+          "profit_factor": 24.772
+        },
+        "gated": {
+          "n_trades": 25,
+          "total_return_pct": 140.39,
+          "sharpe": 7.899,
+          "max_drawdown_pct": 0.15,
+          "win_rate": 60.0,
+          "profit_factor": 624.117
+        }
+      }
+    },
+    "UNIUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 9,
+          "total_return_pct": 55.32,
+          "sharpe": 4.93,
+          "max_drawdown_pct": 13.98,
+          "win_rate": 88.89,
+          "profit_factor": 4.403
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 19.77,
+          "sharpe": 2.787,
+          "max_drawdown_pct": 13.98,
+          "win_rate": 80.0,
+          "profit_factor": 2.48
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 16,
+          "total_return_pct": 113.82,
+          "sharpe": 5.427,
+          "max_drawdown_pct": 13.98,
+          "win_rate": 87.5,
+          "profit_factor": 4.744
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 47.84,
+          "sharpe": 4.613,
+          "max_drawdown_pct": 13.98,
+          "win_rate": 87.5,
+          "profit_factor": 4.042
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 32.45,
+          "sharpe": 17.95,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 292326535.975
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 17.03,
+          "sharpe": 12.579,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 164591222.291
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 16,
+          "total_return_pct": 178.84,
+          "sharpe": 5.775,
+          "max_drawdown_pct": 11.18,
+          "win_rate": 75.0,
+          "profit_factor": 5.287
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 101.03,
+          "sharpe": 7.933,
+          "max_drawdown_pct": 9.32,
+          "win_rate": 87.5,
+          "profit_factor": 9.095
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 3,
+          "total_return_pct": -2.1,
+          "sharpe": -0.115,
+          "max_drawdown_pct": 13.98,
+          "win_rate": 66.67,
+          "profit_factor": 0.958
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": -9.72,
+          "sharpe": -2.396,
+          "max_drawdown_pct": 13.98,
+          "win_rate": 50.0,
+          "profit_factor": 0.354
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 16,
+          "total_return_pct": 119.37,
+          "sharpe": 8.916,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 68.75,
+          "profit_factor": 817025497.276
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 71.85,
+          "sharpe": 13.263,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 87.5,
+          "profit_factor": 564953159.706
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 53,
+          "total_return_pct": 402.48,
+          "sharpe": 4.543,
+          "max_drawdown_pct": 12.47,
+          "win_rate": 60.38,
+          "profit_factor": 5.633
+        },
+        "gated": {
+          "n_trades": 24,
+          "total_return_pct": 167.42,
+          "sharpe": 5.935,
+          "max_drawdown_pct": 12.28,
+          "win_rate": 70.83,
+          "profit_factor": 8.169
+        }
+      }
+    },
+    "BNBUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 16,
+          "total_return_pct": 59.09,
+          "sharpe": 6.709,
+          "max_drawdown_pct": 5.96,
+          "win_rate": 87.5,
+          "profit_factor": 6.256
+        },
+        "gated": {
+          "n_trades": 9,
+          "total_return_pct": 33.26,
+          "sharpe": 6.479,
+          "max_drawdown_pct": 5.96,
+          "win_rate": 88.89,
+          "profit_factor": 5.984
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 18,
+          "total_return_pct": 55.24,
+          "sharpe": 5.016,
+          "max_drawdown_pct": 5.96,
+          "win_rate": 83.33,
+          "profit_factor": 4.122
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 25.92,
+          "sharpe": 3.902,
+          "max_drawdown_pct": 5.96,
+          "win_rate": 80.0,
+          "profit_factor": 3.111
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 18.7,
+          "sharpe": 21.456,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 175497601.414
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": 15.9,
+          "sharpe": 47.1,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 151308125.124
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 18,
+          "total_return_pct": 46.09,
+          "sharpe": 3.254,
+          "max_drawdown_pct": 8.45,
+          "win_rate": 61.11,
+          "profit_factor": 2.729
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 4.24,
+          "sharpe": 0.703,
+          "max_drawdown_pct": 8.45,
+          "win_rate": 40.0,
+          "profit_factor": 1.261
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 3,
+          "total_return_pct": 11.81,
+          "sharpe": 22.085,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 113848397.79
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 9.17,
+          "sharpe": 86.196,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 89658921.5
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 18,
+          "total_return_pct": 55.51,
+          "sharpe": 6.449,
+          "max_drawdown_pct": 5.51,
+          "win_rate": 72.22,
+          "profit_factor": 9.237
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 22.18,
+          "sharpe": 4.214,
+          "max_drawdown_pct": 5.51,
+          "win_rate": 60.0,
+          "profit_factor": 4.774
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 52,
+          "total_return_pct": 259.65,
+          "sharpe": 6.241,
+          "max_drawdown_pct": 7.27,
+          "win_rate": 73.08,
+          "profit_factor": 8.414
+        },
+        "gated": {
+          "n_trades": 31,
+          "total_return_pct": 131.29,
+          "sharpe": 6.665,
+          "max_drawdown_pct": 5.51,
+          "win_rate": 74.19,
+          "profit_factor": 9.227
+        }
+      }
+    },
+    "XRPUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 14,
+          "total_return_pct": 73.74,
+          "sharpe": 6.098,
+          "max_drawdown_pct": 6.04,
+          "win_rate": 78.57,
+          "profit_factor": 6.4
+        },
+        "gated": {
+          "n_trades": 6,
+          "total_return_pct": 31.92,
+          "sharpe": 6.713,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 83.33,
+          "profit_factor": 7.599
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 19,
+          "total_return_pct": 122.05,
+          "sharpe": 7.197,
+          "max_drawdown_pct": 6.04,
+          "win_rate": 84.21,
+          "profit_factor": 8.762
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 51.56,
+          "sharpe": 8.23,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 87.5,
+          "profit_factor": 10.885
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 5,
+          "total_return_pct": 30.37,
+          "sharpe": 10.684,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 80.0,
+          "profit_factor": 99.345
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 15.62,
+          "sharpe": 48.98,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 150610334.021
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 19,
+          "total_return_pct": 163.98,
+          "sharpe": 5.604,
+          "max_drawdown_pct": 8.93,
+          "win_rate": 78.95,
+          "profit_factor": 5.414
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 91.41,
+          "sharpe": 10.232,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 87.5,
+          "profit_factor": 24.491
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": 13.07,
+          "sharpe": 14.962,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 127154174.752
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 19,
+          "total_return_pct": 94.83,
+          "sharpe": 7.486,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 63.16,
+          "profit_factor": 688974351.518
+        },
+        "gated": {
+          "n_trades": 8,
+          "total_return_pct": 52.3,
+          "sharpe": 9.61,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 75.0,
+          "profit_factor": 437379231.866
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 56,
+          "total_return_pct": 201.26,
+          "sharpe": 3.349,
+          "max_drawdown_pct": 11.98,
+          "win_rate": 57.14,
+          "profit_factor": 3.478
+        },
+        "gated": {
+          "n_trades": 25,
+          "total_return_pct": 68.39,
+          "sharpe": 2.833,
+          "max_drawdown_pct": 11.98,
+          "win_rate": 64.0,
+          "profit_factor": 2.601
+        }
+      }
+    },
+    "ADAUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 11,
+          "total_return_pct": 118.22,
+          "sharpe": 25.789,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 810594874.946
+        },
+        "gated": {
+          "n_trades": 6,
+          "total_return_pct": 57.0,
+          "sharpe": 25.716,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 469572186.058
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 134.62,
+          "sharpe": 9.768,
+          "max_drawdown_pct": 8.05,
+          "win_rate": 93.33,
+          "profit_factor": 12.067
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 68.8,
+          "sharpe": 7.559,
+          "max_drawdown_pct": 8.05,
+          "win_rate": 90.0,
+          "profit_factor": 7.829
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 3,
+          "total_return_pct": 24.31,
+          "sharpe": 28.007,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 226003359.132
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 17.92,
+          "sharpe": 80.91,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 171842141.422
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 69.63,
+          "sharpe": 3.044,
+          "max_drawdown_pct": 14.92,
+          "win_rate": 53.33,
+          "profit_factor": 2.582
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 32.25,
+          "sharpe": 2.386,
+          "max_drawdown_pct": 10.8,
+          "win_rate": 50.0,
+          "profit_factor": 2.152
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 1,
+          "total_return_pct": 7.75,
+          "sharpe": 550207149.462,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 77501652.225
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 79.31,
+          "sharpe": 7.464,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 60.0,
+          "profit_factor": 605287644.784
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 59.27,
+          "sharpe": 8.863,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 70.0,
+          "profit_factor": 482848794.562
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 44,
+          "total_return_pct": 210.49,
+          "sharpe": 3.959,
+          "max_drawdown_pct": 13.36,
+          "win_rate": 59.09,
+          "profit_factor": 4.474
+        },
+        "gated": {
+          "n_trades": 23,
+          "total_return_pct": 121.03,
+          "sharpe": 6.499,
+          "max_drawdown_pct": 6.57,
+          "win_rate": 65.22,
+          "profit_factor": 13.537
+        }
+      }
+    },
+    "AVAXUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 21.8,
+          "sharpe": 8.304,
+          "max_drawdown_pct": 0.71,
+          "win_rate": 75.0,
+          "profit_factor": 30.065
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": 15.64,
+          "sharpe": 6.692,
+          "max_drawdown_pct": 0.71,
+          "win_rate": 66.67,
+          "profit_factor": 22.504
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 9,
+          "total_return_pct": 58.54,
+          "sharpe": 13.589,
+          "max_drawdown_pct": 0.71,
+          "win_rate": 88.89,
+          "profit_factor": 68.487
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 43.14,
+          "sharpe": 11.799,
+          "max_drawdown_pct": 0.71,
+          "win_rate": 85.71,
+          "profit_factor": 53.616
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 1,
+          "total_return_pct": 9.9,
+          "sharpe": 702812525.675,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 98997499.392
+        },
+        "gated": {
+          "n_trades": 1,
+          "total_return_pct": 9.9,
+          "sharpe": 702812525.675,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 98997499.392
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 9,
+          "total_return_pct": 30.5,
+          "sharpe": 2.729,
+          "max_drawdown_pct": 10.21,
+          "win_rate": 66.67,
+          "profit_factor": 2.3
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 12.16,
+          "sharpe": 1.515,
+          "max_drawdown_pct": 16.42,
+          "win_rate": 57.14,
+          "profit_factor": 1.619
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 9,
+          "total_return_pct": 59.67,
+          "sharpe": 14.796,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 88.89,
+          "profit_factor": 482840328.897
+        },
+        "gated": {
+          "n_trades": 7,
+          "total_return_pct": 44.16,
+          "sharpe": 12.904,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 85.71,
+          "profit_factor": 377996789.001
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 52,
+          "total_return_pct": 596.21,
+          "sharpe": 7.741,
+          "max_drawdown_pct": 8.82,
+          "win_rate": 73.08,
+          "profit_factor": 14.035
+        },
+        "gated": {
+          "n_trades": 25,
+          "total_return_pct": 103.89,
+          "sharpe": 5.162,
+          "max_drawdown_pct": 10.9,
+          "win_rate": 68.0,
+          "profit_factor": 5.82
+        }
+      }
+    },
+    "DOTUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 10,
+          "total_return_pct": 68.28,
+          "sharpe": 5.949,
+          "max_drawdown_pct": 12.14,
+          "win_rate": 90.0,
+          "profit_factor": 5.568
+        },
+        "gated": {
+          "n_trades": 5,
+          "total_return_pct": 52.21,
+          "sharpe": 24.509,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 439439549.78
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 133.63,
+          "sharpe": 7.664,
+          "max_drawdown_pct": 12.14,
+          "win_rate": 93.33,
+          "profit_factor": 8.372
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 111.32,
+          "sharpe": 20.769,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 779856411.197
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 13.52,
+          "sharpe": 2.423,
+          "max_drawdown_pct": 12.14,
+          "win_rate": 75.0,
+          "profit_factor": 2.208
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 20.57,
+          "sharpe": 24.016,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 196437603.935
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 137.18,
+          "sharpe": 6.108,
+          "max_drawdown_pct": 12.9,
+          "win_rate": 80.0,
+          "profit_factor": 6.039
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 97.22,
+          "sharpe": 7.057,
+          "max_drawdown_pct": 5.23,
+          "win_rate": 80.0,
+          "profit_factor": 8.086
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": -7.24,
+          "sharpe": -1.86,
+          "max_drawdown_pct": 12.14,
+          "win_rate": 50.0,
+          "profit_factor": 0.459
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 15,
+          "total_return_pct": 58.63,
+          "sharpe": 4.147,
+          "max_drawdown_pct": 12.14,
+          "win_rate": 60.0,
+          "profit_factor": 5.043
+        },
+        "gated": {
+          "n_trades": 10,
+          "total_return_pct": 50.8,
+          "sharpe": 7.318,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 60.0,
+          "profit_factor": 426681470.201
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 46,
+          "total_return_pct": 161.1,
+          "sharpe": 3.124,
+          "max_drawdown_pct": 18.09,
+          "win_rate": 63.04,
+          "profit_factor": 2.946
+        },
+        "gated": {
+          "n_trades": 23,
+          "total_return_pct": 88.83,
+          "sharpe": 4.235,
+          "max_drawdown_pct": 15.42,
+          "win_rate": 69.57,
+          "profit_factor": 4.173
+        }
+      }
+    },
+    "LINKUSDT": {
+      "v3": {
+        "all": {
+          "n_trades": 4,
+          "total_return_pct": 37.48,
+          "sharpe": 71.217,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 331438318.274
+        },
+        "gated": {
+          "n_trades": 3,
+          "total_return_pct": 27.5,
+          "sharpe": 63.614,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 253109382.047
+        }
+      },
+      "v4": {
+        "all": {
+          "n_trades": 8,
+          "total_return_pct": 48.29,
+          "sharpe": 7.561,
+          "max_drawdown_pct": 5.87,
+          "win_rate": 87.5,
+          "profit_factor": 8.018
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 33.1,
+          "sharpe": 24.364,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 297028208.418
+        }
+      },
+      "v5": {
+        "all": {
+          "n_trades": 2,
+          "total_return_pct": 18.51,
+          "sharpe": 76.557,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 177292611.422
+        },
+        "gated": {
+          "n_trades": 2,
+          "total_return_pct": 18.51,
+          "sharpe": 76.557,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 100.0,
+          "profit_factor": 177292611.422
+        }
+      },
+      "v6": {
+        "all": {
+          "n_trades": 8,
+          "total_return_pct": 15.33,
+          "sharpe": 1.684,
+          "max_drawdown_pct": 15.33,
+          "win_rate": 50.0,
+          "profit_factor": 1.724
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 13.41,
+          "sharpe": 2.31,
+          "max_drawdown_pct": 7.58,
+          "win_rate": 50.0,
+          "profit_factor": 2.221
+        }
+      },
+      "v7": {
+        "all": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        },
+        "gated": {
+          "n_trades": 0,
+          "total_return_pct": 0.0,
+          "sharpe": null,
+          "max_drawdown_pct": null,
+          "win_rate": null,
+          "profit_factor": null
+        }
+      },
+      "v8": {
+        "all": {
+          "n_trades": 8,
+          "total_return_pct": 36.95,
+          "sharpe": 5.896,
+          "max_drawdown_pct": 5.87,
+          "win_rate": 75.0,
+          "profit_factor": 6.607
+        },
+        "gated": {
+          "n_trades": 4,
+          "total_return_pct": 22.91,
+          "sharpe": 9.193,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 75.0,
+          "profit_factor": 214194578.494
+        }
+      },
+      "v9": {
+        "all": {
+          "n_trades": 48,
+          "total_return_pct": 181.43,
+          "sharpe": 3.423,
+          "max_drawdown_pct": 11.85,
+          "win_rate": 56.25,
+          "profit_factor": 3.529
+        },
+        "gated": {
+          "n_trades": 17,
+          "total_return_pct": 83.9,
+          "sharpe": 7.563,
+          "max_drawdown_pct": 0.0,
+          "win_rate": 58.82,
+          "profit_factor": 629583395.127
+        }
+      }
+    }
+  }
+}

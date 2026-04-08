@@ -1,0 +1,45 @@
+{
+  "run_timestamp": "2026-04-07T01:32:13.910487+00:00",
+  "version": "v8",
+  "strategy_class": "ReversionV8",
+  "strategy_module": "strategies.reversion.research.versions.v8_class",
+  "symbol": "ETHUSDT",
+  "timeframe": "4h",
+  "is_period": {
+    "start": "2017-01-01",
+    "end": "2023-12-31"
+  },
+  "oos_period": {
+    "start": "2024-01-01",
+    "end": "2026-04-01"
+  },
+  "is_metrics": {
+    "n_trades": 31,
+    "total_return_pct": 122.34,
+    "sharpe": 3.743,
+    "max_drawdown_pct": 17.65,
+    "win_rate": 61.29,
+    "profit_factor": 4.791
+  },
+  "oos_metrics": {
+    "n_trades": 14,
+    "total_return_pct": 37.13,
+    "sharpe": 3.877,
+    "max_drawdown_pct": 7.3,
+    "win_rate": 71.43,
+    "profit_factor": 3.415
+  },
+  "wfe_ratio": 1.036,
+  "acceptance_criteria": {
+    "min_sharpe": 0.8,
+    "max_drawdown": 0.25,
+    "min_trades": 20
+  },
+  "acceptance_results": {
+    "sharpe_pass": true,
+    "drawdown_pass": true,
+    "min_trades_pass": false,
+    "overall_pass": false
+  },
+  "verdict": "FAIL"
+}

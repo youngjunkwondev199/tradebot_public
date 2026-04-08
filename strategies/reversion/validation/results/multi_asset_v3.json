@@ -1,0 +1,88 @@
+{
+  "run_timestamp": "2026-04-07T00:53:17.142288+00:00",
+  "version": "v3",
+  "strategy_class": "ReversionV3",
+  "strategy_module": "strategies.reversion.research.versions.v3_class",
+  "timeframe": "1h",
+  "oos_period": {
+    "start": "2024-01-01",
+    "end": "2026-04-01"
+  },
+  "assets": [
+    "ETHUSDT",
+    "BTCUSDT",
+    "SOLUSDT",
+    "UNIUSDT"
+  ],
+  "asset_results": {
+    "ETHUSDT": {
+      "metrics": {
+        "n_trades": 33,
+        "total_return_pct": 68.41,
+        "sharpe": 4.797,
+        "max_drawdown_pct": 6.93,
+        "win_rate": 81.82,
+        "profit_factor": 4.034
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "BTCUSDT": {
+      "metrics": {
+        "n_trades": 30,
+        "total_return_pct": 50.66,
+        "sharpe": 5.872,
+        "max_drawdown_pct": 4.81,
+        "win_rate": 86.67,
+        "profit_factor": 5.444
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "SOLUSDT": {
+      "metrics": {
+        "n_trades": 28,
+        "total_return_pct": 75.79,
+        "sharpe": 4.118,
+        "max_drawdown_pct": 6.05,
+        "win_rate": 78.57,
+        "profit_factor": 3.37
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "UNIUSDT": {
+      "metrics": {
+        "n_trades": 26,
+        "total_return_pct": 115.94,
+        "sharpe": 6.323,
+        "max_drawdown_pct": 9.51,
+        "win_rate": 92.31,
+        "profit_factor": 6.499
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    }
+  },
+  "n_passing": 4,
+  "eth_overfit_flag": false,
+  "acceptance_criteria": {
+    "min_profit_factor": 1.0,
+    "max_drawdown_pct": 40.0,
+    "min_assets_passing": 3
+  },
+  "verdict": "PASS",
+  "prior_comparison": null
+}

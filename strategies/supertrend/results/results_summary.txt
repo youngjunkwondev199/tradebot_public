@@ -1,0 +1,127 @@
+================================================================================
+  SUPERTREND FLIP LINES — ETHUSDT 1H — FULL ITERATION RESULTS SUMMARY
+  Data: 75,407 bars (8.6 years), Initial equity: $10,000
+================================================================================
+
+┌────┬───────────────────────────────────────┬────────┬──────────┬──────────┬──────────┬──────────┬────────┬──────────────────────────────────────┐
+│ v# │ Description                           │ Trades │ Win Rate │ Avg Win  │ Avg Loss │  Profit  │ MaxDD  │ Sharpe │ Key Change                           │
+├────┼───────────────────────────────────────┼────────┼──────────┼──────────┼──────────┼──────────┼────────┼──────────────────────────────────────┤
+│ v1 │ Base: ATR10, mult=3.0, max=400        │  1,584 │  50.4%   │  +3.37%  │  -3.16%  │  +$6,132 │ -69.9% │  0.39  │ Baseline                             │
+│ v2 │ TP Filter (require target at entry)   │  1,457 │  51.0%   │  +3.03%  │  -3.20%  │  -$7,888 │ -91.1% │ -0.07  │ Skip entries without existing TP     │
+│ v3 │ 200-SMA regime filter (both dirs)     │    840 │  53.7%   │  +3.10%  │  -3.03%  │ +$32,787 │ -46.1% │  0.60  │ Only long above SMA, short below SMA │
+│ v4 │ max_bars=100 (tighter lines)          │  1,584 │  48.9%   │  +3.54%  │  -3.11%  │  +$5,894 │ -70.7% │  0.39  │ Prune flip lines after 100 bars      │
+│ v5 │ Longs only (structural bull bias)     │    792 │  50.9%   │  +3.48%  │  -3.02%  │ +$32,934 │ -52.2% │  0.59  │ No short trades at all               │
+│ v6 │ ATR mult=2.0 (more flips)             │  2,932 │  49.2%   │  +2.45%  │  -2.41%  │  -$9,120 │ -96.6% │ -0.11  │ Lower multiplier → more whipsaws     │
+│ v7 │ SMA200 filter + Longs Only            │    443 │  54.9%   │  +3.40%  │  -2.93%  │ +$58,435 │ -42.5% │  0.82  │ Combine v3 + v5                      │
+│ v8 │ v7 + max_bars=200                     │    443 │  54.2%   │  +3.38%  │  -2.93%  │ +$45,447 │ -49.9% │  0.75  │ Tighter line pruning on v7           │
+│ v9 │ SMA100 + Longs Only (faster SMA)      │    513 │  56.3%   │  +3.10%  │  -2.79%  │ +$82,085 │ -33.8% │  0.91  │ SMA100 instead of 200 with v5        │
+│v10 │ SMA200 + Longs Only + mult=2.5 ★BEST  │    571 │  54.3%   │  +3.16%  │  -2.51%  │+$138,060 │ -32.5% │  1.04  │ Moderate mult on v7 base             │
+│v11 │ SMA100 + Longs Only + mult=2.5        │    633 │  55.6%   │  +2.87%  │  -2.56%  │ +$98,246 │ -28.5% │  0.93  │ Combo of v9's SMA + v10's mult       │
+│v12 │ ATR7 + mult=2.5 + SMA200 + Longs     │    576 │  53.6%   │  +2.95%  │  -2.45%  │ +$73,441 │ -34.4% │  0.89  │ Shorter ATR period on v10 base       │
+│v13 │ v10 + TP filter at entry              │    464 │  56.2%   │  +2.18%  │  -2.55%  │  +$3,443 │ -32.6% │  0.27  │ Require bear-flip above price        │
+│v14 │ v10 + Partial TP (50% scale-out) ★BEST│   571 │  47.1%   │  +3.96%  │  -2.27%  │+$235,382 │ -30.2% │  1.15  │ Take 50% at first TP, let 50% run    │
+│v15 │ v14 + RSI(14) < 70 entry filter      │    514 │  46.7%   │  +3.97%  │  -2.31%  │+$129,564 │ -31.6% │  1.00  │ Skip overbought RSI entries          │
+│v16 │ v14 + Retest limit @ ST line        │     25 │  44.0%   │  +1.52%  │  -0.72%  │    +$651 │  -2.8% │  0.27  │ Limit order at ST line, wait 10 bars │
+│v17 │ v14 + Triple TP (33/33/34)          │    571 │  42.9%   │  +4.58%  │  -2.19%  │+$297,810 │ -29.0% │  1.18  │ Take 33% at 1st TP, 33% at 2nd, 34% run │
+│v18 │ v17 + Quad TP (25/25/25/25) ★BEST  │    571 │  41.7%   │  +4.88%  │  -2.20%  │+$351,104 │ -29.0% │  1.20  │ 4-leg scale-out; no trade hits TP4       │
+│v19 │ v17 + Asymmetric TP (20/30/50)      │    571 │  41.7%   │  +4.93%  │  -2.24%  │+$343,292 │ -29.4% │  1.18  │ Front-light/back-heavy 3-leg             │
+└────┴───────────────────────────────────────┴────────┴──────────┴──────────┴──────────┴──────────┴────────┴──────────────────────────────────────┘
+
+★ BEST VERSION: v18 — Quad TP (25/25/25/25 scale-out)
+  Total profit: $351,104 (+3,511.0%)  |  Max DD: -29.0%  |  Sharpe: 1.20
+  Config: ATR=10, mult=2.5, max_bars=400, SMA200, longs only
+
+================================================================================
+  PROGRESSION (by total profit)
+================================================================================
+
+  v1  BASE      :   +$6,132   (+61.3%)   ← starting point
+  v4  max100    :   +$5,894   (+58.9%)   ← no improvement, more flip losses
+  v5  longs     :  +$32,934  (+329.3%)   ← 5x improvement, eliminating shorts
+  v3  SMA200    :  +$32,787  (+327.9%)   ← similar to v5 (SMA filters shorts)
+  v7  v3+v5     :  +$58,435  (+584.3%)   ← 10x, compounding two improvements
+  v9  SMA100    :  +$82,085  (+820.8%)   ← faster SMA is better than slower
+  v10 mult=2.5  : +$138,060 (+1380.6%)   ← moderate mult on v7 base
+  v14 partial-TP: +$235,382 (+2353.8%)   ← BEST: partial TP scale-out on v10
+
+================================================================================
+  KEY FINDINGS & INSIGHTS
+================================================================================
+
+1. CRITICAL BUG IN v2 (TP Filter standalone):
+   Requiring an existing TP target at entry seemed logical but destroyed profits
+   (-78.9% vs +61.3%). Reason: skipping bull flip entries left positions in
+   "limbo" — the existing short from a prior trade wasn't being closed, allowing
+   it to accumulate large losses. The strategy's switch mechanic relies on each
+   flip to close the prior position.
+
+2. STRUCTURAL BULL BIAS IS REAL (v5: +329% vs v1: +61%):
+   Simply removing all short trades increased profit by 5x. ETH's 8.6-year
+   structural uptrend makes shorting via SuperTrend flips a systematic loser.
+   Short flip exits average -1.9% per trade in v1 — many are against the macro
+   trend. Every short entry missed a buyback opportunity.
+
+3. SMA FILTER IS ADDITIVE ON TOP OF LONGS-ONLY (v7: +584%):
+   Combining both (only long when above SMA200) doubled profit again. The SMA
+   filter removes longs during bear markets — the small remaining losses in v5
+   when price is below SMA200 are eliminated. This shows the two effects are
+   independent and complementary.
+
+4. MULTIPLIER SWEET SPOT: 2.5 > 3.0 > 2.0 (with filters in place):
+   - mult=2.0 standalone (v6): catastrophic (-91%), too many whipsaws
+   - mult=2.5 on v7 base (v10): +1380% — massive win
+   - mult=3.0 on v7 base (v7): +584%
+   Why 2.5 works in the filtered context: more flip signals create more TP
+   targets above the entry price. With the SMA regime filter weeding out bad
+   entries, the noise of tighter bands is manageable. The TP hit rate stays
+   robust while flip loss severity drops (-0.81% avg vs -1.17% avg).
+
+5. SMA PERIOD PARADOX — 100 BEATS 200 ALONE, BUT 200 BEATS 100 WITH mult=2.5:
+   - SMA100+mult3.0 (v9): +820%
+   - SMA200+mult3.0 (v7): +584%
+   - SMA200+mult2.5 (v10): +1380%
+   - SMA100+mult2.5 (v11): +982%
+   SMA100 alone is better because it's more reactive. But when mult=2.5 creates
+   many more flip signals, the SMA200's slower filter provides better protection
+   against the increased whipsaw risk.
+
+6. ATR PERIOD HAS MINIMAL IMPACT (v12 vs v10):
+   Changing ATR from 10 to 7 with the same mult=2.5 produced almost the same
+   flip count (2106 vs 2092) but lower profit ($73K vs $138K). The Wilder RMA
+   for ATR is already quite smooth; period=10 appears near-optimal.
+
+7. TP FILTER ALWAYS HURTS (v2: -$7,888, v13: +$3,443 from +$138,060 base):
+   In v13, skipping 107 entries that had no existing bear-flip lines above price
+   meant missing some of the most explosive upside moves — precisely the trades
+   that broke out into new territory with no prior resistance levels. The best
+   trades are fresh breakouts where TP lines form AFTER entry, not before.
+
+8. max_bars SHORTER WINDOW HURTS (v4, v8):
+   Shorter max_bars means fewer active TP lines exist at any time. This REDUCES
+   the probability of TP hits, not increases it. v4 saw TP trades fall from
+   629→486 while flip trades rose from 954→1097. v8 showed same pattern.
+   Conclusion: keeping old flip lines alive (400 bars) provides more TP
+   opportunities and is beneficial.
+
+================================================================================
+  FINAL RECOMMENDATION
+================================================================================
+
+  Best live config: v10 — SMA200 + Longs Only + mult=2.5
+  Parameters: ATR=10, mult=2.5, max_bars=400, SMA200 filter, longs only
+
+  Notes for forward trading:
+  - No short positions ever (captures ETH structural bull trend)
+  - Skip entries when close < 200-bar SMA (avoids major bear markets)
+  - The strategy naturally sits out during: 2018 bear, 2022 bear
+  - 571 trades over 8.6 years ≈ 66 trades/year ≈ 1.3 trades/week
+  - Max drawdown of -32.5% is significantly below v1's -69.9%
+  - Sharpe of 1.04 vs v1's 0.39 — much better risk-adjusted return
+
+  WARNING: This analysis is in-sample. The mult=2.5 parameter was found by
+  testing on the same data. SMA period and ATR parameters should be validated
+  on a separate out-of-sample period before live deployment.
+
+================================================================================
+  Generated: 2026-04-01
+================================================================================

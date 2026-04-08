@@ -1,0 +1,87 @@
+{
+  "run_timestamp": "2026-04-04T03:19:36.377184+00:00",
+  "version": "v17",
+  "strategy_class": "SupertrendV17",
+  "timeframe": "1h",
+  "oos_period": {
+    "start": "2024-01-01",
+    "end": "2026-04-01"
+  },
+  "assets": [
+    "ETHUSDT",
+    "BTCUSDT",
+    "SOLUSDT",
+    "UNIUSDT"
+  ],
+  "asset_results": {
+    "ETHUSDT": {
+      "metrics": {
+        "n_trades": 154,
+        "total_return_pct": 22.41,
+        "sharpe": 0.357,
+        "max_drawdown_pct": 24.79,
+        "win_rate": 37.01,
+        "profit_factor": 1.188
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "BTCUSDT": {
+      "metrics": {
+        "n_trades": 155,
+        "total_return_pct": -3.89,
+        "sharpe": 0.006,
+        "max_drawdown_pct": 32.15,
+        "win_rate": 38.71,
+        "profit_factor": 1.002
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "SOLUSDT": {
+      "metrics": {
+        "n_trades": 151,
+        "total_return_pct": -14.84,
+        "sharpe": -0.086,
+        "max_drawdown_pct": 31.14,
+        "win_rate": 45.03,
+        "profit_factor": 0.97
+      },
+      "acceptance": {
+        "profit_factor_pass": false,
+        "drawdown_pass": true,
+        "asset_pass": false
+      }
+    },
+    "UNIUSDT": {
+      "metrics": {
+        "n_trades": 146,
+        "total_return_pct": -23.98,
+        "sharpe": -0.109,
+        "max_drawdown_pct": 33.63,
+        "win_rate": 41.1,
+        "profit_factor": 0.959
+      },
+      "acceptance": {
+        "profit_factor_pass": false,
+        "drawdown_pass": true,
+        "asset_pass": false
+      }
+    }
+  },
+  "n_passing": 2,
+  "eth_overfit_flag": false,
+  "acceptance_criteria": {
+    "min_profit_factor": 1.0,
+    "max_drawdown_pct": 40.0,
+    "min_assets_passing": 3
+  },
+  "verdict": "FAIL",
+  "prior_comparison": null
+}

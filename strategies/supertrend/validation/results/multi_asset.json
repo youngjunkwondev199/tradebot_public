@@ -1,0 +1,84 @@
+{
+  "run_timestamp": "2026-04-04T02:32:11.556263",
+  "timeframe": "1h",
+  "oos_period": {
+    "start": "2024-01-01",
+    "end": "2026-04-01"
+  },
+  "assets": [
+    "ETHUSDT",
+    "BTCUSDT",
+    "SOLUSDT",
+    "UNIUSDT"
+  ],
+  "asset_results": {
+    "ETHUSDT": {
+      "metrics": {
+        "n_trades": 154,
+        "total_return_pct": 28.76,
+        "sharpe": 0.409,
+        "max_drawdown_pct": 24.71,
+        "win_rate": 36.36,
+        "profit_factor": 1.215
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "BTCUSDT": {
+      "metrics": {
+        "n_trades": 155,
+        "total_return_pct": 2.71,
+        "sharpe": 0.135,
+        "max_drawdown_pct": 30.75,
+        "win_rate": 36.13,
+        "profit_factor": 1.054
+      },
+      "acceptance": {
+        "profit_factor_pass": true,
+        "drawdown_pass": true,
+        "asset_pass": true
+      }
+    },
+    "SOLUSDT": {
+      "metrics": {
+        "n_trades": 151,
+        "total_return_pct": -12.87,
+        "sharpe": -0.046,
+        "max_drawdown_pct": 29.03,
+        "win_rate": 41.06,
+        "profit_factor": 0.984
+      },
+      "acceptance": {
+        "profit_factor_pass": false,
+        "drawdown_pass": true,
+        "asset_pass": false
+      }
+    },
+    "UNIUSDT": {
+      "metrics": {
+        "n_trades": 146,
+        "total_return_pct": -21.52,
+        "sharpe": -0.053,
+        "max_drawdown_pct": 34.02,
+        "win_rate": 39.73,
+        "profit_factor": 0.979
+      },
+      "acceptance": {
+        "profit_factor_pass": false,
+        "drawdown_pass": true,
+        "asset_pass": false
+      }
+    }
+  },
+  "n_passing": 2,
+  "eth_overfit_flag": false,
+  "acceptance_criteria": {
+    "min_profit_factor": 1.0,
+    "max_drawdown_pct": 40.0,
+    "min_assets_passing": 3
+  },
+  "verdict": "FAIL"
+}

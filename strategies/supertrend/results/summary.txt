@@ -1,0 +1,160 @@
+
+
+● Now I have everything I need. Let me write the full summary.
+
+  ---
+  New Versions Summary (v17–v19)
+
+  The Enhancement: Multi-Leg Scale-Out
+
+  Starting from v14's insight (50% partial TP → +70% profit), we systematically extended the number of scale-out legs. Each version keeps identical entry logic — only the exit mechanic changes.
+
+  ┌─────────┬───────────────────┬───────────┬──────────┬────────┬────────┐
+  │ Version │    Description    │  Profit   │ vs prev  │ MaxDD  │ Sharpe │
+  ├─────────┼───────────────────┼───────────┼──────────┼────────┼────────┤
+  │ v14     │ 2-leg 50/50       │ +$235,382 │ baseline │ -30.2% │ 1.15   │
+  ├─────────┼───────────────────┼───────────┼──────────┼────────┼────────┤
+  │ v17     │ 3-leg 33/33/34    │ +$297,810 │ +27%     │ -29.0% │ 1.18   │
+  ├─────────┼───────────────────┼───────────┼──────────┼────────┼────────┤
+  │ v18     │ 4-leg 25/25/25/25 │ +$351,104 │ +18%     │ -29.0% │ 1.20   │
+  ├─────────┼───────────────────┼───────────┼──────────┼────────┼────────┤
+  │ v19     │ 3-leg 20/30/50    │ +$343,292 │ +15%     │ -29.4% │ 1.18   │
+  └─────────┴───────────────────┴───────────┴──────────┴────────┴────────┘
+
+  v18 is the new best. Adding legs consistently improves profit because more of the position stays open through extended trends.
+
+  Why it stops at 4 legs: No trade in the 8.6-year dataset ever hit a 4th TP line — the 13 long-runners all exit via flip after 3 TPs. A 5th leg is pointless.
+
+  Why v18 > v19 (equal vs front-light): The 50 mid-range trades that hit 2 TPs then flip hold 50% of the position in v18 vs 50% in v19 — same. But the 13 long-runners hold 25% after 3 TPs in v18 vs 50%
+  in v19... wait, v19 is 3-leg so after 2 TPs the runner is 50%. These 13 trades in v19 have their full 50% runner exit at flip, whereas v18 locks in 25% at the 3rd TP line and holds 25% to flip. The
+  lock-in at a higher price in v18 outperforms v19's 50% exposed to the flip.
+
+  ---
+  v18 Best Setup / Regime Analysis
+
+  Exit ladder (how trades actually resolve)
+
+  ┌───────────────────┬───────┬──────────┬─────────┬───────┐
+  │     Exit type     │ Count │ Win Rate │ Avg PnL │ Total │
+  ├───────────────────┼───────┼──────────┼─────────┼───────┤
+  │ Full flip (no TP) │ 321   │ 19%      │ -0.81%  │ -260% │
+  ├───────────────────┼───────┼──────────┼─────────┼───────┤
+  │ 1 TP hit → flip   │ 187   │ 62%      │ +2.25%  │ +421% │
+  ├───────────────────┼───────┼──────────┼─────────┼───────┤
+  │ 2 TPs hit → flip  │ 50    │ 98%      │ +3.98%  │ +199% │
+  ├───────────────────┼───────┼──────────┼─────────┼───────┤
+  │ 3 TPs hit → flip  │ 13    │ 100%     │ +5.29%  │ +69%  │
+  └───────────────────┴───────┴──────────┴─────────┴───────┘
+
+  The full-flip bucket (56% of trades) is where all the losses live. The strategy is structurally a right-skewed bet: lose small ~0.81% on most trades, win large on the minority that extend.
+
+  ---
+  Best regime: Price vs SMA50
+
+  The single strongest regime signal found:
+
+  ┌───────────────────┬────────┬───────┬─────────┬───────┐
+  │     Condition     │ Trades │  WR   │ Avg PnL │ Total │
+  ├───────────────────┼────────┼───────┼─────────┼───────┤
+  │ Price above SMA50 │ 522    │ 42.7% │ +0.86%  │ +449% │
+  ├───────────────────┼────────┼───────┼─────────┼───────┤
+  │ Price below SMA50 │ 49     │ 30.6% │ -0.41%  │ -20%  │
+  └───────────────────┴────────┴───────┴─────────┴───────┘
+
+  49 trades entered below SMA50 are destroying ~20% equity. These are entries where price is above SMA200 but has pulled back below SMA50 — early recovery attempts that often fail. The 522 above-SMA50
+  trades carry all the edge. Filtering entries to price > SMA50 is the most actionable finding from this analysis and doesn't touch the entry signal.
+
+  ---
+  SMA200 entry gap (how far above SMA200)
+
+  ┌───────────────────────┬────────┬─────┬─────────┬───────┐
+  │ Distance above SMA200 │ Trades │ WR  │ Avg PnL │ Total │
+  ├───────────────────────┼────────┼─────┼─────────┼───────┤
+  │ 0–5%                  │ 372    │ 41% │ +0.71%  │ +266% │
+  ├───────────────────────┼────────┼─────┼─────────┼───────┤
+  │ 5–15%                 │ 171    │ 43% │ +0.98%  │ +167% │
+  ├───────────────────────┼────────┼─────┼─────────┼───────┤
+  │ 15–30%                │ 23     │ 35% │ -0.39%  │ -9%   │
+  ├───────────────────────┼────────┼─────┼─────────┼───────┤
+  │ >30%                  │ 3      │ 67% │ -1.67%  │ -5%   │
+  └───────────────────────┴────────┴─────┴─────────┴───────┘
+
+  Sweet spot is 0–15% above SMA200. Entries >15% above tend to be late in the rally and mean-revert faster. Only 26 such entries total — not worth filtering, but confirms the SMA200 filter is doing its
+  job at the boundary.
+
+  ---
+  Volatility regime (ATR% at entry)
+
+  ┌──────┬────────┬──────┬─────────┬───────┐
+  │ ATR% │ Trades │  WR  │ Avg PnL │ Total │
+  ├──────┼────────┼──────┼─────────┼───────┤
+  │ <1%  │ 272    │ 39%  │ +0.62%  │ +169% │
+  ├──────┼────────┼──────┼─────────┼───────┤
+  │ 1–2% │ 254    │ 43%  │ +0.90%  │ +228% │
+  ├──────┼────────┼──────┼─────────┼───────┤
+  │ 2–3% │ 37     │ 43%  │ +0.79%  │ +29%  │
+  ├──────┼────────┼──────┼─────────┼───────┤
+  │ 3–5% │ 7      │ 57%  │ -0.50%  │ -3%   │
+  ├──────┼────────┼──────┼─────────┼───────┤
+  │ >5%  │ 1      │ 100% │ +5.92%  │ +6%   │
+  └──────┴────────┴──────┴─────────┴───────┘
+
+  1–2% ATR is the sweet spot. This is moderate volatility — enough movement to hit TP lines, not so much that whipsaws dominate. High volatility (>3% ATR, 8 trades) is net negative, though too few to
+  filter on.
+
+  ---
+  Price level (cycle proxy)
+
+  ┌───────────┬────────┬─────┬─────────┬───────┐
+  │ ETH price │ Trades │ WR  │ Avg PnL │ Total │
+  ├───────────┼────────┼─────┼─────────┼───────┤
+  │ $100–500  │ 175    │ 45% │ +1.10%  │ +192% │
+  ├───────────┼────────┼─────┼─────────┼───────┤
+  │ $500–1k   │ 32     │ 34% │ +1.18%  │ +38%  │
+  ├───────────┼────────┼─────┼─────────┼───────┤
+  │ $1k–2k    │ 130    │ 45% │ +1.01%  │ +132% │
+  ├───────────┼────────┼─────┼─────────┼───────┤
+  │ $2k–4k    │ 198    │ 40% │ +0.41%  │ +82%  │
+  ├───────────┼────────┼─────┼─────────┼───────┤
+  │ >$4k      │ 36     │ 31% │ -0.40%  │ -14%  │
+  └───────────┴────────┴─────┴─────────┴───────┘
+
+  ETH above $4k is the strategy's dead zone — 36 trades, negative avg PnL. This corresponds to late-bull euphoria (late 2021 and 2024–2025 ATH territory) where trend flips become increasingly choppy at
+  extended prices. The SMA200 filter doesn't catch this because price is still above it — it's just too far extended.
+
+  ---
+  Year-by-year
+
+  ┌──────┬────────┬─────┬───────────┐
+  │ Year │ Trades │ WR  │ Total PnL │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2020 │ 67     │ 48% │ +101%     │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2021 │ 85     │ 51% │ +116%     │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2017 │ 30     │ 50% │ +59%      │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2022 │ 51     │ 49% │ +42%      │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2018 │ 50     │ 38% │ +39%      │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2019 │ 65     │ 40% │ +15%      │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2025 │ 68     │ 35% │ +28%      │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2023 │ 71     │ 32% │ +17%      │
+  ├──────┼────────┼─────┼───────────┤
+  │ 2024 │ 74     │ 36% │ +12%      │
+  └──────┴────────┴─────┴───────────┘
+
+  2020–2021 delivered most of the profits — strong directional trends, moderate volatility. 2023–2024 are the weakest years (choppy, range-bound $1.5k–$4k), which aligns with the price-level finding
+  above.
+
+  ---
+  Most Actionable Next Test
+
+  v20: v18 + price > SMA50 filter at entry
+  - Removes 49 trades worth -20% cumulative PnL
+  - Doesn't touch entry logic (SMA50 is a regime gate, not a signal condition)
+  - Consistent with what works: "regime filters are additive, entry filters destroy edge"
+  - Risk: the 49 trades include some winners (30.6% WR) — net depends on whether the -20% drag is worth the reduction in trade count
