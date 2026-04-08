@@ -1,0 +1,20 @@
+# Credentials
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+logs/
+
+# Claude Code local settings
+.claude/
+
+# Data cache (regenerable)
+data/cache/
