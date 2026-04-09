@@ -52,12 +52,19 @@ python combined_multi_asset.py
 ## Deployment — Oracle Cloud VM
 - Host: `ubuntu@158.179.165.62` (Always Free, ap-chuncheon-1)
 - SSH: `ssh -i ~/ssh-key-2026-04-09.key ubuntu@158.179.165.62`
+- Git remote: `https://github.com/youngjunkwondev199/bot.git`
 - Process: `nohup python3 orchestrator/main.py --mode live --capital 150`
 - Logs: `tail -f ~/trading_system/logs/nohup.log`
 - Restart:
   ```bash
   pkill -f "main.py"
   nohup python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &
+  ```
+- Deploy update:
+  ```bash
+  ssh -i ~/ssh-key-2026-04-09.key ubuntu@158.179.165.62 \
+    "cd ~/trading_system && git pull && pkill -f 'main.py'; sleep 1 && \
+     nohup python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &"
   ```
 
 ## Config Knobs (orchestrator/config.py, all env-var overridable)
