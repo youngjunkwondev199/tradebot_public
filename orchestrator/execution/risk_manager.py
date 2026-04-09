@@ -12,7 +12,7 @@ from orchestrator.portfolio_state import PortfolioState
 logger = logging.getLogger(__name__)
 
 _MIN_SL_DIST = 0.005   # minimum 0.5% SL distance (prevents absurdly large sizes)
-_MAX_SINGLE  = 0.05    # cap any single position at 5% of capital
+_MAX_SINGLE  = 0.25    # cap any single position at 25% of capital
 
 
 class RiskManager:

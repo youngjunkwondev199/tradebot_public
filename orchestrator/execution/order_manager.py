@@ -173,6 +173,22 @@ class OrderManager:
             logger.error("STOP_MARKET placement failed %s: %s", symbol, exc)
             return None
 
+    def _place_take_profit_market(self, symbol: str, side: str, tp_price: float) -> str | None:
+        """Place a TAKE_PROFIT_MARKET order on Binance (live only). Returns order ID."""
+        try:
+            order = self._exchange.create_order(
+                symbol,
+                "TAKE_PROFIT_MARKET",
+                "sell" if side == "long" else "buy",
+                0,
+                params={"stopPrice": tp_price, "reduceOnly": True, "closePosition": True},
+            )
+            logger.info("TAKE_PROFIT_MARKET placed %s tp=%.4f id=%s", symbol, tp_price, order["id"])
+            return order["id"]
+        except Exception as exc:
+            logger.error("TAKE_PROFIT_MARKET placement failed %s: %s", symbol, exc)
+            return None
+
     def _place_limit(
         self, symbol: str, side: str, size_usdt: float, price: float
     ) -> str | None:
@@ -192,37 +208,60 @@ class OrderManager:
 
     def check_pending_fills(self, symbol: str, strategy: str, bar: dict) -> None:
         """
-        Call each 4h bar close to check if a pending limit order would fill.
+        Call each 4h bar close to check if a pending limit order filled.
+
+        Paper mode: simulate fill based on bar high/low.
+        Live mode:  query exchange for actual fill status, then place SL+TP.
 
         Args:
             symbol:   Symbol.
             strategy: "reversion" (only strategy with limit entries).
             bar:      Current bar dict {open, high, low, close, timestamp}.
         """
-        if not self.paper_mode:
-            return   # live: exchange handles fills asynchronously
-
         pending = self.ps.get_pending_order(symbol, strategy)
         if pending is None:
             return
 
         side        = pending["order_type"].replace("limit_", "")
-        limit_price = pending["limit_price"]
-        filled      = (side == "long"  and float(bar["low"])  <= limit_price) or \
-                      (side == "short" and float(bar["high"]) >= limit_price)
+        limit_price = float(pending["limit_price"])
+        atr         = float(pending["atr_at_placement"])
+        size_usdt   = float(pending["size_usdt"])
+        sl_price    = (limit_price - 3.0 * atr) if side == "long" else (limit_price + 3.0 * atr)
+        tp_price    = (limit_price + 2.0 * atr) if side == "long" else (limit_price - 2.0 * atr)
 
-        if filled:
-            logger.info("PAPER FILL %s %s limit=%.4f", strategy.upper(), symbol, limit_price)
-            atr        = pending["atr_at_placement"]
-            size_usdt  = pending["size_usdt"]
-            sl_price   = (limit_price - 3.0 * atr) if side == "long" else (limit_price + 3.0 * atr)
-            tp_price   = (limit_price + 2.0 * atr) if side == "long" else (limit_price - 2.0 * atr)
-            self.ps.cancel_pending_order(symbol, strategy)
-            self.ps.open_position(
-                symbol=symbol, strategy=strategy, side=side,
-                entry_price=limit_price, full_size_usdt=size_usdt,
-                atr_at_entry=atr, sl_price=sl_price, tp_price=tp_price,
-            )
+        if self.paper_mode:
+            filled = (side == "long"  and float(bar["low"])  <= limit_price) or \
+                     (side == "short" and float(bar["high"]) >= limit_price)
+            if filled:
+                logger.info("PAPER FILL %s %s limit=%.4f", strategy.upper(), symbol, limit_price)
+                self.ps.cancel_pending_order(symbol, strategy)
+                self.ps.open_position(
+                    symbol=symbol, strategy=strategy, side=side,
+                    entry_price=limit_price, full_size_usdt=size_usdt,
+                    atr_at_entry=atr, sl_price=sl_price, tp_price=tp_price,
+                )
+        else:
+            order_id = pending.get("exchange_order_id")
+            if not order_id:
+                return
+            try:
+                order = self._exchange.fetch_order(order_id, symbol)
+                if order["status"] not in ("closed", "filled"):
+                    return
+                fill_price = float(order["average"] or order["price"] or limit_price)
+                logger.info("LIVE FILL %s %s @ %.4f → SL=%.4f TP=%.4f",
+                            strategy.upper(), symbol, fill_price, sl_price, tp_price)
+                self.ps.cancel_pending_order(symbol, strategy)
+                sl_order_id = self._place_stop_market(symbol, side, sl_price)
+                self._place_take_profit_market(symbol, side, tp_price)
+                self.ps.open_position(
+                    symbol=symbol, strategy=strategy, side=side,
+                    entry_price=fill_price, full_size_usdt=size_usdt,
+                    atr_at_entry=atr, sl_price=sl_price, tp_price=tp_price,
+                    sl_order_id=sl_order_id,
+                )
+            except Exception as exc:
+                logger.error("check_pending_fills live failed %s %s: %s", strategy, symbol, exc)
 
     # ── Close ─────────────────────────────────────────────────────────────────
 
