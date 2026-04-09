@@ -165,7 +165,7 @@ class OrderManager:
                 "STOP_MARKET",
                 "sell" if side == "long" else "buy",
                 0,
-                params={"stopPrice": sl_price, "reduceOnly": True, "closePosition": True},
+                params={"stopPrice": sl_price, "closePosition": True},
             )
             logger.info("STOP_MARKET placed %s stop=%.4f id=%s", symbol, sl_price, order["id"])
             return order["id"]
@@ -181,7 +181,7 @@ class OrderManager:
                 "TAKE_PROFIT_MARKET",
                 "sell" if side == "long" else "buy",
                 0,
-                params={"stopPrice": tp_price, "reduceOnly": True, "closePosition": True},
+                params={"stopPrice": tp_price, "closePosition": True},
             )
             logger.info("TAKE_PROFIT_MARKET placed %s tp=%.4f id=%s", symbol, tp_price, order["id"])
             return order["id"]

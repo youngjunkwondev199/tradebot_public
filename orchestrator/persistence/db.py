@@ -11,7 +11,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-USE_LOCAL = os.environ.get("USE_LOCAL_STATE", "false").lower() == "true"
+USE_LOCAL = os.environ.get("USE_LOCAL_STATE", "true").lower() == "true"
 S3_BUCKET = os.environ.get("S3_BUCKET", "my-trading-state")
 S3_KEY = "state.json"
 LOCAL_STATE_FILE = Path(os.environ.get("LOCAL_STATE_FILE", "state.json"))
