@@ -3,23 +3,22 @@
 ## What This Module Does
 Runs the live (paper or live) trading loop: scans the top-N crypto universe every hour,
 routes each symbol through a regime gate, generates signals via strategy signal_generators,
-manages risk and order fills, and persists state to S3 JSON (or local JSON for dev).
+manages risk and order fills, and persists state to local state.json on Oracle Cloud VM.
 
 ## Key Files
 | File | Role |
 |------|------|
 | `main.py` | Entry point. Parses args, wires components, starts scheduler or runs one cycle. |
-| `lambda_handler.py` (root) | AWS Lambda entry point. Calls `build_engine()` then one cycle. |
 | `config.py` | All parameters as module-level constants; all env-var overridable. |
 | `scheduler.py` | APScheduler: 1h cycle at :01, 4h cycle at 00/04/08/12/16/20:01 |
 | `market_scanner.py` | Parallel REST polling via `ccxt.binanceusdm`. Fetches 300 bars × 2 timeframes for each symbol. |
 | `strategy_router.py` | Applies SMA200 regime gate; dispatches to SupertrendFlip (bull) or ReversionV9 (bear). |
 | `portfolio_state.py` | In-memory position/latch state; rehydrates from persisted state on startup. |
-| `persistence/db.py` | Load/save state dict to S3 JSON or local `state.json`. NOT SQLite. |
+| `persistence/db.py` | Load/save state dict to local `state.json` (USE_LOCAL_STATE=true). NOT SQLite, not S3. |
 | `execution/risk_manager.py` | Fixed-fractional sizing; blocks entries if MAX_EXPOSURE or MAX_DRAWDOWN breached. |
 | `execution/order_manager.py` | Paper mode: fills at next-bar-open + 0.05% slippage. Live: ccxt STOP_MARKET orders. |
 
-## State Schema (S3 / local JSON)
+## State Schema (local state.json on Oracle VM)
 ```json
 {
   "equity": {"0": float, "1": float},
@@ -53,9 +52,10 @@ Keys are namespaced `{symbol}__{strategy}__{paper_mode_int}`. `pm=1` = paper, `p
 - Imports from `shared/indicators.py` for SMA200 regime gate computation
 
 ## Config Keys (all in config.py)
-See root CLAUDE.md for full table. Key dev overrides:
-- `USE_LOCAL_STATE=true` — use local `state.json` (no AWS needed)
-- `PAPER_MODE=true` (default) — no real orders sent
+See root CLAUDE.md for full table. Production values on Oracle VM:
+- `USE_LOCAL_STATE=true` — local `state.json`, no S3
+- `PAPER_MODE=false` — live trading
+- `CAPITAL_USDT=150`, `RISK_PER_TRADE=0.005`
 - `FETCH_N_BARS=300` — enough for SMA200 warmup (not env-overridable)
 
 ## Implementation Status

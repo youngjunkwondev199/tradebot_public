@@ -5,16 +5,15 @@ Crypto futures trading system running two regime-routed strategies (SupertrendFl
 
 ## Directory Map
 ```
-orchestrator/         — live trading engine (entry: main.py / lambda_handler.py)
+orchestrator/         — live trading engine (entry: main.py)
   config.py           — all env-var overridable params
   scheduler.py        — APScheduler: 1h cycle (:01), 4h cycle (00/04/08/12/16/20:01)
   market_scanner.py   — parallel REST polling via ccxt.binanceusdm (30 symbols × 2 tf)
   strategy_router.py  — regime gate → signal dispatch
-  portfolio_state.py  — position/latch tracker (S3 JSON or local JSON)
-  persistence/db.py   — state load/save: S3 JSON (USE_LOCAL_STATE=true for dev)
+  portfolio_state.py  — position/latch tracker (local state.json)
+  persistence/db.py   — state load/save: local state.json (USE_LOCAL_STATE=true)
   execution/risk_manager.py  — fixed-fractional sizing, exposure/drawdown gates
   execution/order_manager.py — paper fills (next-bar-open + 0.05% slip) / live ccxt
-lambda_handler.py     — AWS Lambda entry point (EventBridge cron trigger)
 strategies/
   supertrend/         — SupertrendFlip (ATR=77, mult=2.5, SMA200, half-TP + flip exit, 1h)
   reversion/          — ReversionV9 (DI latch thresh=10, ST flip limit, TP/SL, 4h)
@@ -50,6 +49,17 @@ python orchestrator/main.py --mode paper --capital 10000 --run-once 1h
 python combined_multi_asset.py
 ```
 
+## Deployment — Oracle Cloud VM
+- Host: `ubuntu@158.179.165.62` (Always Free, ap-chuncheon-1)
+- SSH: `ssh -i ~/ssh-key-2026-04-09.key ubuntu@158.179.165.62`
+- Process: `nohup python3 orchestrator/main.py --mode live --capital 150`
+- Logs: `tail -f ~/trading_system/logs/nohup.log`
+- Restart:
+  ```bash
+  pkill -f "main.py"
+  nohup python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &
+  ```
+
 ## Config Knobs (orchestrator/config.py, all env-var overridable)
 | Key             | Default | Description                          |
 |-----------------|---------|--------------------------------------|
@@ -60,14 +70,13 @@ python combined_multi_asset.py
 | MAX_DRAWDOWN    | 0.20    | halt new entries at 20% DD from peak |
 | MAX_POSITIONS   | 6       | concurrent open position cap         |
 | UNIVERSE_SIZE   | 30      | top-N symbols scanned                |
-| USE_LOCAL_STATE | false   | true = local state.json, false = S3  |
-| S3_BUCKET       | trading-bot-state-398895653641 | S3 state bucket   |
+| USE_LOCAL_STATE | true    | local state.json on Oracle VM        |
 
-## Environment
-- Python: `/home/yj/backtest/venv/bin/python`
-- Activate: `source /home/yj/backtest/venv/bin/activate`
-- Key packages: `apscheduler`, `python-dotenv`, `ccxt`, `boto3`
-- `.env` file: `BINANCE_API_KEY`, `BINANCE_SECRET`, `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`
+## Environment (Oracle VM)
+- Python: `python3` (system), venv at `~/trading_system/venv`
+- Activate: `source ~/trading_system/venv/bin/activate`
+- Key packages: `apscheduler`, `python-dotenv`, `ccxt`
+- `.env` file: `BINANCE_API_KEY`, `BINANCE_SECRET`, `USE_LOCAL_STATE=true`, `PAPER_MODE=false`, `CAPITAL_USDT=150`, `RISK_PER_TRADE=0.005`
 
 ## Shared Conventions
 - All backtest results saved as JSON + summary `.md`
@@ -82,8 +91,8 @@ python combined_multi_asset.py
 - Run `walk_forward.py` on OOS exactly once, after IS selection is final
 
 ## Live Promotion Checklist
-1. Set `BINANCE_API_KEY` + `BINANCE_SECRET` in `.env` (Futures permission only)
-2. Set `PAPER_MODE=false`, `USE_LOCAL_STATE=false`, `S3_BUCKET=<bucket>`
+1. Set `BINANCE_API_KEY` + `BINANCE_SECRET` in `.env` on Oracle VM (Futures permission + IP whitelist 158.179.165.62)
+2. Set `PAPER_MODE=false`, `USE_LOCAL_STATE=true` in `.env`
 3. Set leverage on Binance Futures (recommended: 2×)
 4. Start with small capital and `RISK_PER_TRADE=0.005`
 5. Verify orders appear on Binance after first live entry
