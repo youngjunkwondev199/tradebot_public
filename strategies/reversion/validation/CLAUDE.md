@@ -1,159 +1,86 @@
-# Swing Validation Agent
+# Reversion Validation Agent
 
 ## Role
-This agent validates a specified Swing strategy version before it is approved
-for live use. The version under test is provided at invocation time (see
-**Invocation & Configuration** below).
+Validates a Reversion strategy version before promotion to `strategy.py`.
+Do not modify `strategy.py` or any file outside this `validation/` directory.
 
-Do not modify strategy.py or any file outside this validation/ directory unless
-explicitly instructed.
+## Invocation Parameters
+| Parameter          | Description                                           | Example                          |
+|--------------------|-------------------------------------------------------|----------------------------------|
+| `VERSION`          | Version tag                                           | `v9`                             |
+| `STRATEGY_CLASS`   | Python class name                                     | `ReversionV9`                    |
+| `VERSION_FILE`     | Source file path                                      | `research/versions/v9_class.py`  |
+| `IS_START/IS_END`  | In-sample window                                      | `2017-01-01` / `2023-12-31`      |
+| `OOS_START/OOS_END`| Out-of-sample window                                  | `2024-01-01` / `2026-04-01`      |
+| `PRIMARY_ASSET`    | Development asset                                     | `ETHUSDT`                        |
+| `TIMEFRAME`        | Candle timeframe                                      | `4H`                             |
+| `GENERALIZE_ASSETS`| Comma-separated generalization assets                 | `BTCUSDT,SOLUSDT,UNIUSDT`        |
 
----
-
-## Invocation & Configuration
-
-The agent must be invoked with the following parameters. All downstream tasks
-inherit these values — do not hardcode version names, class names, params, or
-date ranges anywhere in the scripts.
-
-| Parameter         | Description                                              | Example              |
-|-------------------|----------------------------------------------------------|----------------------|
-| `VERSION`         | Version tag (used in file names and report headers)      | `v1`                 |
-| `STRATEGY_CLASS`  | Python class name to import from `strategy.py`           | `SwingV1`            |
-| `VERSION_FILE`    | Source file this version was promoted from               | `research/versions/v1_base.py` |
-| `IS_START`        | In-sample start date (ISO 8601)                          | `2017-01-01`         |
-| `IS_END`          | In-sample end date (ISO 8601)                            | `2023-12-31`         |
-| `OOS_START`       | Out-of-sample start date (ISO 8601)                      | `2024-01-01`         |
-| `OOS_END`         | Out-of-sample end date (ISO 8601)                        | `2026-04-01`         |
-| `PRIMARY_ASSET`   | Asset strategy was developed on                          | `ETHUSDT`            |
-| `TIMEFRAME`       | OHLCV candle timeframe                                   | `1H`                 |
-| `GENERALIZE_ASSETS` | Comma-separated list of assets for multi-asset test    | `BTCUSDT,SOLUSDT,UNIUSDT` |
-| `STRATEGY_PARAMS` | JSON dict of strategy params (no refitting allowed)      |          |
-
----
-
-## Directory & File Naming Convention
-
-All output paths are parameterized by `VERSION`:
+## File Naming
 ```
 results/
-  wf_{VERSION}.json
-  wf_{VERSION}_summary.md
-  multi_asset_{VERSION}.json
-  multi_asset_{VERSION}_summary.md
+  wf_{VERSION}.json / wf_{VERSION}_summary.md
+  multi_asset_{VERSION}.json / multi_asset_{VERSION}_summary.md
   validation_report_{VERSION}.md
-  cache/
-    {SYMBOL}_{TIMEFRAME}_{START}_{END}.csv
 ```
+Never overwrite existing results — append UTC timestamp suffix (e.g. `wf_v9_20260407T064307Z.md`).
 
-If a results file already exists for this version, **do not overwrite** — append
-a UTC timestamp suffix (e.g., `wf_v1_20260404T093012Z.json`) and log a warning.
+## Task 1: Walk-Forward OOS Test (`walk_forward.py`)
+- Single IS window, no refit. OOS is pure holdout.
+- **Acceptance**: OOS Sharpe > 0.8, MaxDD < 25%, n_trades ≥ 10
 
----
+## Task 2: Multi-Asset Generalizability (`multi_asset.py`)
+- Same OOS window, same params (no per-asset tuning)
+- **Acceptance**: profit_factor > 1.0 on ≥ 75% of assets; no single asset MaxDD > 40%
 
-## Task 1: Walk-Forward OOS Test
+## Task 3: Final Verdict (`results/validation_report_{VERSION}.md`)
+- APPROVED → promote: copy class body to `../strategy.py`; update `../CLAUDE.md`
+- REJECTED → document failing criterion; return to research
+- CONDITIONAL → document scope constraints; update `../CLAUDE.md`
 
-**File**: `walk_forward.py`
+## Validation Workflow
+| Step | Action |
+|------|--------|
+| Explore | Edit `research/versions/v{N}_*.py` freely |
+| Prep | Write `research/versions/v{N}_class.py` (class only, no module-level code) |
+| Validate | `python walk_forward.py --strategy-module ... --strategy-class ...` |
+| Approve | Copy class body → `strategy.py` only after OOS pass |
+| Regression | `python walk_forward.py` (no args) — tests current `strategy.py` |
 
-**Split logic**:
-- IS window: `IS_START` → `IS_END` (single expanding window, no refit)
-- OOS window: `OOS_START` → `OOS_END`
-- Asset: `PRIMARY_ASSET`, timeframe: `TIMEFRAME`
-- No parameter optimization during validation — use `STRATEGY_PARAMS` as-is
-
-**Acceptance criteria**:
-- OOS Sharpe > 0.8
-- OOS max drawdown < 25%
-- Number of OOS trades >= 10
-
-**Output**: `results/wf_{VERSION}.json`, `results/wf_{VERSION}_summary.md`
-
----
-
-## Task 2: Multi-Asset Generalizability Test
-
-**File**: `multi_asset.py`
-
-**Assets**: `GENERALIZE_ASSETS` (plus `PRIMARY_ASSET` — always included)
-**Period**: `OOS_START` → `OOS_END` (same OOS window as Task 1)
-**Params**: identical to `STRATEGY_PARAMS` — no per-asset tuning
-
-**Acceptance criteria**:
-- Positive expectancy (profit factor > 1.0) on at least `ceil(N_ASSETS * 0.75)` assets
-- No single asset with drawdown > 40%
-
-**Output**: `results/multi_asset_{VERSION}.json`, `results/multi_asset_{VERSION}_summary.md`
-
----
-
-## Task 3: Final Verdict
-
-**File**: `results/validation_report_{VERSION}.md`
-
-**On verdict**:
-- APPROVED → update `../CLAUDE.md`: set `validation_{VERSION}: PASS`
-- REJECTED → document which criterion failed; return to research phase
-- CONDITIONAL → document which assets/periods are in scope for live use
-
----
-
-## Validation Workflow (Correct Order)
-
-**strategy.py is the OUTPUT of validation, not the input.**
-
-| Step | Command | Rule |
-|------|---------|------|
-| Explore | Edit `research/versions/v{N}_*.py` freely | Script format OK |
-| Prep for validation | Write `research/versions/v{N}_*_class.py` | Class-only, no module-level code |
-| Validate | `python walk_forward.py --strategy-module ... --strategy-class ...` | Never against strategy.py for new candidates |
-| Approve | Copy class body → `strategy.py` | Only after OOS criteria pass |
-| Regression | `python walk_forward.py` (no args) | Runs against current strategy.py |
-
-### Example: validating v1 (research candidate)
+## Example: Validate a New Candidate
 ```bash
 cd /home/yj/trading_system
 
 python strategies/reversion/validation/walk_forward.py \
-  --version v1 \
-  --strategy-module strategies.reversion.research.versions.v1_base_class \
-  --strategy-class ReversionV1
+  --version v9 \
+  --strategy-module strategies.reversion.research.versions.v9_class \
+  --strategy-class ReversionV9
 
 python strategies/reversion/validation/multi_asset.py \
-  --version v1 \
-  --strategy-module strategies.reversion.research.versions.v1_base_class \
-  --strategy-class ReversionV1
+  --version v9 \
+  --strategy-module strategies.reversion.research.versions.v9_class \
+  --strategy-class ReversionV9
 ```
 
----
-
-## Import Paths
+## Import Pattern
 ```python
-import sys
-import importlib
-
-sys.path.insert(0, '../../../')   # project root
+import sys, importlib
+sys.path.insert(0, '../../../')  # project root
 
 def load_strategy_class(module_path: str, class_name: str):
     module = importlib.import_module(module_path)
     return getattr(module, class_name)
 ```
 
----
+## Data
+- Source: `data/fetcher.py` → `fetch_ohlcv(symbol, start, end, timeframe)`
+- Cache to `results/cache/{SYMBOL}_{TIMEFRAME}_{START}_{END}.csv`
 
 ## Environment
 - Python: `/home/yj/backtest/venv/bin/python`
-- Activate: `source /home/yj/backtest/venv/bin/activate`
-
----
-
-## Data
-- Cache raw data to `results/cache/{SYMBOL}_{TIMEFRAME}_{START}_{END}.csv`
-
----
 
 ## DO NOT
 - Refit or optimize params on OOS data
-- Add new indicators or logic to `{STRATEGY_CLASS}` during validation
-- Modify files outside this `validation/` directory
-- Delete any results file — append timestamps if re-running
-- Hardcode `VERSION`, `STRATEGY_CLASS`, dates, or asset names anywhere in scripts
+- Modify `strategy.py` or research files from here
+- Delete any results file (timestamp-suffix instead)
+- Hardcode version names, class names, or dates in scripts

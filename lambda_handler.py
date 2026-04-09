@@ -40,10 +40,17 @@ from orchestrator.config import (
 from orchestrator.persistence.db import init_db
 from orchestrator.main import build_engine
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)-8s %(name)s — %(message)s",
-)
+# In Lambda Docker containers, basicConfig is often a no-op because the
+# runtime pre-initialises the root logger. Force-add a stdout handler.
+_root_logger = logging.getLogger()
+_root_logger.setLevel(logging.INFO)
+if not any(isinstance(h, logging.StreamHandler) for h in _root_logger.handlers):
+    _handler = logging.StreamHandler(sys.stdout)
+    _handler.setFormatter(
+        logging.Formatter("%(asctime)s %(levelname)-8s %(name)s — %(message)s")
+    )
+    _root_logger.addHandler(_handler)
+
 logger = logging.getLogger(__name__)
 
 

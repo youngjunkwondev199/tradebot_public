@@ -242,7 +242,7 @@ class OrderManager:
         if not self.paper_mode:
             try:
                 pos = self.ps.get_state(symbol, strategy)
-                qty = (self.rm.risk_manager.capital * fraction) / price
+                qty = (self.rm.capital * fraction) / price
                 self._exchange.create_market_order(
                     symbol, "sell" if pos and pos.get("side") == "long" else "buy",
                     qty, {"reduceOnly": True}

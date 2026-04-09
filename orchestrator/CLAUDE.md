@@ -1,24 +1,68 @@
-# Orchestrator Agent
+# Orchestrator — Live Trading Engine
 
-## Responsibility
-Scan the top-100 market cap coin universe, detect which strategy's edge condition is active for each coin, and dispatch signals to the appropriate strategy.
+## What This Module Does
+Runs the live (paper or live) trading loop: scans the top-N crypto universe every hour,
+routes each symbol through a regime gate, generates signals via strategy signal_generators,
+manages risk and order fills, and persists state to S3 JSON (or local JSON for dev).
 
-## Modules
-- `market_scanner.py`: MarketScanner — manages coin universe and refreshes prices
-- `strategy_router.py`: StrategyRouter — calls each strategy's edge_condition.py and routes
-- `portfolio_state.py`: PortfolioState — tracks open positions across all strategies
-- `execution/order_manager.py`: OrderManager — places and tracks orders
-- `execution/risk_manager.py`: RiskManager — enforces position sizing and drawdown limits
+## Key Files
+| File | Role |
+|------|------|
+| `main.py` | Entry point. Parses args, wires components, starts scheduler or runs one cycle. |
+| `lambda_handler.py` (root) | AWS Lambda entry point. Calls `build_engine()` then one cycle. |
+| `config.py` | All parameters as module-level constants; all env-var overridable. |
+| `scheduler.py` | APScheduler: 1h cycle at :01, 4h cycle at 00/04/08/12/16/20:01 |
+| `market_scanner.py` | Parallel REST polling via `ccxt.binanceusdm`. Fetches 300 bars × 2 timeframes for each symbol. |
+| `strategy_router.py` | Applies SMA200 regime gate; dispatches to SupertrendFlip (bull) or ReversionV9 (bear). |
+| `portfolio_state.py` | In-memory position/latch state; rehydrates from persisted state on startup. |
+| `persistence/db.py` | Load/save state dict to S3 JSON or local `state.json`. NOT SQLite. |
+| `execution/risk_manager.py` | Fixed-fractional sizing; blocks entries if MAX_EXPOSURE or MAX_DRAWDOWN breached. |
+| `execution/order_manager.py` | Paper mode: fills at next-bar-open + 0.05% slippage. Live: ccxt STOP_MARKET orders. |
 
-## Routing Logic
-1. Refresh top-100 universe (data/universe.py)
-2. For each coin, call strategy.edge_condition(ohlcv) for each active strategy
-3. If edge condition true → call strategy.signal_generator.get_signal(ohlcv)
-4. Pass signals to OrderManager
+## State Schema (S3 / local JSON)
+```json
+{
+  "equity": {"0": float, "1": float},
+  "positions": {"symbol__strategy__pm": {...}},
+  "pending_orders": {"symbol__strategy__pm": {...}},
+  "strategy_state": {"symbol__strategy__key__pm": "str"},
+  "equity_snapshots": [...],
+  "closed_trades": [...]
+}
+```
+Keys are namespaced `{symbol}__{strategy}__{paper_mode_int}`. `pm=1` = paper, `pm=0` = live.
 
-## Status
-Placeholder — to be built after ≥1 strategy passes validation.
+## Cycle Flow
+```
+1h cycle (every :01):
+  scanner.refresh() → symbols + 1h OHLCV
+  strategy_router.route_1h(symbol, ohlcv_1h)
+    → SupertrendFlip signal_generator (if price > SMA200)
+    → manage open ST positions (half-TP, flip exit)
 
-## Environment
-- Python: `/home/yj/backtest/venv/bin/python`
-- Activate: `source /home/yj/backtest/venv/bin/activate`
+4h cycle (every 00/04/08/12/16/20:01):
+  scanner.refresh() → symbols + 4h OHLCV
+  strategy_router.route_4h(symbol, ohlcv_4h, ohlcv_1h)
+    → ReversionV9 signal_generator (if price < 1h SMA200)
+    → manage open Rev positions (TP/SL/breakeven/expiry)
+```
+
+## Interfaces to Other Modules
+- Imports from `strategies/supertrend/signal_generator.py` and `strategies/reversion/signal_generator.py`
+- Imports from `data/universe.py` for symbol list
+- Imports from `shared/indicators.py` for SMA200 regime gate computation
+
+## Config Keys (all in config.py)
+See root CLAUDE.md for full table. Key dev overrides:
+- `USE_LOCAL_STATE=true` — use local `state.json` (no AWS needed)
+- `PAPER_MODE=true` (default) — no real orders sent
+- `FETCH_N_BARS=300` — enough for SMA200 warmup (not env-overridable)
+
+## Implementation Status
+**COMPLETE** — paper and live modes fully operational.
+
+## What Is NOT in Scope Here
+- Strategy logic or parameter tuning → see `strategies/`
+- Backtesting → see `backtest/`
+- Data fetching for research → see `data/`
+- Do not add new strategy logic here; route through signal_generators only
