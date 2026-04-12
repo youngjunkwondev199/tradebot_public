@@ -172,7 +172,6 @@ class PortfolioState:
         key = _pos_key(symbol, strategy, self._pm)
         if key in state["positions"]:
             state["positions"][key]["half_tp_hit"] = 1
-            state["positions"][key]["remaining_fraction"] = 0.5
 
     def update_sl(self, symbol: str, strategy: str, new_sl_price: float) -> None:
         state = _global_state()

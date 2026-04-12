@@ -114,10 +114,10 @@ class OrderManager:
         half_tp_price  = tp_price if strategy == "supertrend" else None
 
         if entry_type == "market":
-            fill_price = self._fill_market(symbol, side, size_usdt, next_bar)
+            fill_price = self._fill_market(symbol, strategy, side, size_usdt, next_bar)
             if fill_price is None:
                 return
-            sl_order_id = self._place_stop_market(symbol, side, sl_price) if not self.paper_mode else None
+            sl_order_id = self._place_stop_market(symbol, strategy, side, sl_price) if not self.paper_mode else None
             self.ps.open_position(
                 symbol=symbol, strategy=strategy, side=side,
                 entry_price=fill_price, full_size_usdt=size_usdt,
@@ -137,12 +137,12 @@ class OrderManager:
             )
 
     def _fill_market(
-        self, symbol: str, side: str, size_usdt: float, next_bar: dict | None
+        self, symbol: str, strategy: str, side: str, size_usdt: float, next_bar: dict | None
     ) -> float | None:
         """Simulate or execute a market fill. Returns fill price or None on failure."""
         if self.paper_mode:
             if next_bar is None:
-                logger.warning("Paper market fill: next_bar is None for %s", symbol)
+                logger.warning("Paper market fill: next_bar is None for %s %s", strategy.upper(), symbol)
                 return None
             slippage = _SLIPPAGE if side == "long" else -_SLIPPAGE
             return float(next_bar["open"]) * (1 + slippage)
@@ -154,10 +154,10 @@ class OrderManager:
                 )
                 return float(order["average"] or order["price"])
             except Exception as exc:
-                logger.error("Market order failed %s: %s", symbol, exc)
+                logger.error("Market order failed %s %s: %s", strategy.upper(), symbol, exc)
                 return None
 
-    def _place_stop_market(self, symbol: str, side: str, sl_price: float) -> str | None:
+    def _place_stop_market(self, symbol: str, strategy: str, side: str, sl_price: float) -> str | None:
         """Place a STOP_MARKET protective order on Binance (live only). Returns order ID."""
         try:
             order = self._exchange.create_order(
@@ -167,13 +167,13 @@ class OrderManager:
                 0,
                 params={"stopPrice": sl_price, "closePosition": True},
             )
-            logger.info("STOP_MARKET placed %s stop=%.4f id=%s", symbol, sl_price, order["id"])
+            logger.info("STOP_MARKET placed %s %s stop=%.4f id=%s", strategy.upper(), symbol, sl_price, order["id"])
             return order["id"]
         except Exception as exc:
-            logger.error("STOP_MARKET placement failed %s: %s", symbol, exc)
+            logger.error("STOP_MARKET placement failed %s %s: %s", strategy.upper(), symbol, exc)
             return None
 
-    def _place_take_profit_market(self, symbol: str, side: str, tp_price: float) -> str | None:
+    def _place_take_profit_market(self, symbol: str, strategy: str, side: str, tp_price: float) -> str | None:
         """Place a TAKE_PROFIT_MARKET order on Binance (live only). Returns order ID."""
         try:
             order = self._exchange.create_order(
@@ -183,10 +183,10 @@ class OrderManager:
                 0,
                 params={"stopPrice": tp_price, "closePosition": True},
             )
-            logger.info("TAKE_PROFIT_MARKET placed %s tp=%.4f id=%s", symbol, tp_price, order["id"])
+            logger.info("TAKE_PROFIT_MARKET placed %s %s tp=%.4f id=%s", strategy.upper(), symbol, tp_price, order["id"])
             return order["id"]
         except Exception as exc:
-            logger.error("TAKE_PROFIT_MARKET placement failed %s: %s", symbol, exc)
+            logger.error("TAKE_PROFIT_MARKET placement failed %s %s: %s", strategy.upper(), symbol, exc)
             return None
 
     def _place_limit(
@@ -252,8 +252,8 @@ class OrderManager:
                 logger.info("LIVE FILL %s %s @ %.4f → SL=%.4f TP=%.4f",
                             strategy.upper(), symbol, fill_price, sl_price, tp_price)
                 self.ps.cancel_pending_order(symbol, strategy)
-                sl_order_id = self._place_stop_market(symbol, side, sl_price)
-                self._place_take_profit_market(symbol, side, tp_price)
+                sl_order_id = self._place_stop_market(symbol, strategy, side, sl_price)
+                self._place_take_profit_market(symbol, strategy, side, tp_price)
                 self.ps.open_position(
                     symbol=symbol, strategy=strategy, side=side,
                     entry_price=fill_price, full_size_usdt=size_usdt,
@@ -273,8 +273,8 @@ class OrderManager:
         price     = signal["close_price"]
 
         if reason == "half_tp":
-            self.ps.mark_half_tp(symbol, strategy)
             self.ps.close_position(symbol, strategy, price, 0.5, reason)
+            self.ps.mark_half_tp(symbol, strategy)
         else:
             self.ps.close_position(symbol, strategy, price, fraction, reason)
 
@@ -287,7 +287,7 @@ class OrderManager:
                     qty, {"reduceOnly": True}
                 )
             except Exception as exc:
-                logger.error("Close order failed %s: %s", symbol, exc)
+                logger.error("Close order failed %s %s: %s", strategy.upper(), symbol, exc)
 
     # ── SL update ─────────────────────────────────────────────────────────────
 
