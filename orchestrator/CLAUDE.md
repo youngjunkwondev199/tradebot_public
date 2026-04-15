@@ -16,7 +16,7 @@ manages risk and order fills, and persists state to local state.json on Oracle C
 | `portfolio_state.py` | In-memory position/latch state; rehydrates from persisted state on startup. |
 | `persistence/db.py` | Load/save state dict to local `state.json` (USE_LOCAL_STATE=true). NOT SQLite, not S3. |
 | `execution/risk_manager.py` | Fixed-fractional sizing; blocks entries if MAX_EXPOSURE or MAX_DRAWDOWN breached. |
-| `execution/order_manager.py` | Paper mode: fills at next-bar-open + 0.05% slippage. Live: ccxt STOP_MARKET orders. |
+| `execution/order_manager.py` | Paper: fills at next-bar-open + 0.05% slippage. Live: ccxt STOP_MARKET orders. Atomic entries (emergency flatten if SL fails), exchange-first close with correct qty, stale-state tolerant. |
 
 ## State Schema (local state.json on Oracle VM)
 ```json
@@ -57,6 +57,13 @@ See root CLAUDE.md for full table. Production values on Oracle VM:
 - `PAPER_MODE=false` — live trading
 - `CAPITAL_USDT=150`, `RISK_PER_TRADE=0.005`
 - `FETCH_N_BARS=300` — enough for SMA200 warmup (not env-overridable)
+
+## Live Execution Contract (order_manager.py)
+- **Atomic entries**: market fill → SL placement → open state. If SL fails, position is immediately flattened via `_emergency_flatten`; nothing is written to state.
+- **Close ordering**: read position snapshot → exchange market close → update state. Errors `-2019`/`-2022`/`ReduceOnly` are treated as "already flat" and state is cleaned up anyway.
+- **Close qty**: `full_size_usdt × remaining_fraction × close_fraction / entry_price` (NOT `RiskManager.capital`).
+- **STOP_MARKET params**: use `closePosition: True` only — do NOT add `reduceOnly: True` (conflict → -1106/-4130).
+- **Startup sync** (`sync_open_orders`): drops phantom positions (bot state open but exchange flat), warns on orphans (exchange open but not in state), clears stale pending orders and re-arms latches.
 
 ## Implementation Status
 **COMPLETE** — paper and live modes fully operational.

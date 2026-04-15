@@ -27,6 +27,7 @@ data/
   fetcher.py          — fetch_ohlcv(symbol, interval, start, end) → DataFrame
   universe.py         — get_top100() → list of symbols by market cap
 combined_multi_asset.py — offline combined backtest script (not live engine)
+reset_state.py        — clear positions/pending/latches from state.json after manual exchange intervention
 ```
 
 ## Active Strategies
@@ -53,18 +54,31 @@ python combined_multi_asset.py
 - Host: `ubuntu@158.179.165.62` (Always Free, ap-chuncheon-1)
 - SSH: `ssh -i ~/ssh-key-2026-04-09.key ubuntu@158.179.165.62`
 - Git remote: `https://github.com/youngjunkwondev199/bot.git`
-- Process: `nohup python3 orchestrator/main.py --mode live --capital 150`
+- Process: `nohup ./venv/bin/python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &`
+  - **Must use venv python** — system `python3` lacks pandas/ccxt/etc.
 - Logs: `tail -f ~/trading_system/logs/nohup.log`
 - Restart:
   ```bash
-  pkill -f "main.py"
-  nohup python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &
+  pkill -f "orchestrator/main.py" || true
+  cd ~/trading_system
+  nohup ./venv/bin/python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &
   ```
 - Deploy update:
   ```bash
   ssh -i ~/ssh-key-2026-04-09.key ubuntu@158.179.165.62 \
-    "cd ~/trading_system && git pull && pkill -f 'main.py'; sleep 1 && \
-     nohup python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &"
+    'cd ~/trading_system && git pull --ff-only && pkill -f "orchestrator/main.py" || true; sleep 1 && \
+     nohup ./venv/bin/python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &'
+  ```
+- After manual exchange intervention (closing positions on Binance):
+  ```bash
+  # 1. Stop bot
+  pkill -f "orchestrator/main.py" || true
+  # 2. Clear phantom state (preserves equity and closed_trades)
+  python3 reset_state.py
+  # 3. Sync equity to real Binance wallet balance if needed
+  # Edit state.json: set equity["0"] to actual wallet balance
+  # 4. Restart
+  nohup ./venv/bin/python3 orchestrator/main.py --mode live --capital 150 >> logs/nohup.log 2>&1 &
   ```
 
 ## Config Knobs (orchestrator/config.py, all env-var overridable)
