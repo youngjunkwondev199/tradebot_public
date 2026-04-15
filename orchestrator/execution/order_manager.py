@@ -117,7 +117,19 @@ class OrderManager:
             fill_price = self._fill_market(symbol, strategy, side, size_usdt, next_bar)
             if fill_price is None:
                 return
-            sl_order_id = self._place_stop_market(symbol, strategy, side, sl_price) if not self.paper_mode else None
+
+            sl_order_id = None
+            if not self.paper_mode:
+                sl_order_id = self._place_stop_market(symbol, strategy, side, sl_price)
+                if sl_order_id is None:
+                    # Protective stop failed — unwind the market fill immediately.
+                    logger.error(
+                        "SL placement failed %s %s — closing just-opened position to avoid unprotected exposure",
+                        strategy.upper(), symbol,
+                    )
+                    self._emergency_flatten(symbol, side, size_usdt, fill_price)
+                    return
+
             self.ps.open_position(
                 symbol=symbol, strategy=strategy, side=side,
                 entry_price=fill_price, full_size_usdt=size_usdt,
@@ -253,6 +265,13 @@ class OrderManager:
                             strategy.upper(), symbol, fill_price, sl_price, tp_price)
                 self.ps.cancel_pending_order(symbol, strategy)
                 sl_order_id = self._place_stop_market(symbol, strategy, side, sl_price)
+                if sl_order_id is None:
+                    logger.error(
+                        "SL placement failed after limit fill %s %s — flattening to avoid unprotected position",
+                        strategy.upper(), symbol,
+                    )
+                    self._emergency_flatten(symbol, side, size_usdt, fill_price)
+                    return
                 self._place_take_profit_market(symbol, strategy, side, tp_price)
                 self.ps.open_position(
                     symbol=symbol, strategy=strategy, side=side,
@@ -272,22 +291,49 @@ class OrderManager:
         reason    = signal["close_reason"]
         price     = signal["close_price"]
 
+        close_frac = 0.5 if reason == "half_tp" else fraction
+
+        # Exchange side first (live only): we need accurate qty derived from
+        # the position snapshot BEFORE state is mutated.
+        if not self.paper_mode:
+            pos = self.ps.get_state(symbol, strategy)
+            if pos is not None:
+                try:
+                    full_size     = float(pos.get("full_size_usdt") or 0.0)
+                    remaining     = float(pos.get("remaining_fraction") or 0.0)
+                    entry_price   = float(pos.get("entry_price") or 0.0)
+                    pos_side      = pos.get("side")
+                    if full_size > 0 and remaining > 0 and entry_price > 0:
+                        qty = full_size * remaining * close_frac / entry_price
+                        self._exchange.create_market_order(
+                            symbol,
+                            "sell" if pos_side == "long" else "buy",
+                            qty,
+                            {"reduceOnly": True},
+                        )
+                except Exception as exc:
+                    msg = str(exc)
+                    # -2019 margin insufficient / -2022 reduceOnly rejected →
+                    # position already closed on exchange (manual intervention
+                    # or prior stop fill). Proceed with state cleanup.
+                    if "-2019" in msg or "-2022" in msg or "ReduceOnly" in msg:
+                        logger.warning(
+                            "Close order reports position already flat %s %s: %s — cleaning state",
+                            strategy.upper(), symbol, msg,
+                        )
+                    else:
+                        logger.error("Close order failed %s %s: %s", strategy.upper(), symbol, exc)
+
+        # Cancel any resting protective orders (SL) since the position is
+        # (fully or partially) closed. Only meaningful on full close.
+        if close_frac >= 1.0 - 1e-9 and not self.paper_mode:
+            self._cancel_protective_orders(symbol, strategy)
+
         if reason == "half_tp":
             self.ps.close_position(symbol, strategy, price, 0.5, reason)
             self.ps.mark_half_tp(symbol, strategy)
         else:
             self.ps.close_position(symbol, strategy, price, fraction, reason)
-
-        if not self.paper_mode:
-            try:
-                pos = self.ps.get_state(symbol, strategy)
-                qty = (self.rm.capital * fraction) / price
-                self._exchange.create_market_order(
-                    symbol, "sell" if pos and pos.get("side") == "long" else "buy",
-                    qty, {"reduceOnly": True}
-                )
-            except Exception as exc:
-                logger.error("Close order failed %s %s: %s", strategy.upper(), symbol, exc)
 
     # ── SL update ─────────────────────────────────────────────────────────────
 
@@ -310,7 +356,7 @@ class OrderManager:
                     "STOP_MARKET",
                     "sell" if pos and pos.get("side") == "long" else "buy",
                     0,
-                    params={"stopPrice": new_sl, "reduceOnly": True, "closePosition": True},
+                    params={"stopPrice": new_sl, "closePosition": True},
                 )
                 self.ps.set_sl_order_id(symbol, strategy, new_order["id"])
                 logger.info("SL replaced %s %s stop=%.4f new_id=%s",
@@ -340,18 +386,121 @@ class OrderManager:
         ticker = self._exchange.fetch_ticker(symbol)
         return float(ticker["last"])
 
-    def sync_open_orders(self) -> None:
-        """On startup: reconcile DB positions with exchange state (live only)."""
+    def _emergency_flatten(self, symbol: str, side: str, size_usdt: float, fill_price: float) -> None:
+        """Close a just-opened market position because its SL could not be placed."""
+        if self.paper_mode or self._exchange is None or fill_price <= 0:
+            return
+        try:
+            qty = size_usdt / fill_price
+            self._exchange.create_market_order(
+                symbol,
+                "sell" if side == "long" else "buy",
+                qty,
+                {"reduceOnly": True},
+            )
+            logger.warning("Emergency flatten executed %s side=%s qty=%.6f", symbol, side, qty)
+        except Exception as exc:
+            logger.error("Emergency flatten failed %s: %s — MANUAL INTERVENTION REQUIRED", symbol, exc)
+
+    def _cancel_protective_orders(self, symbol: str, strategy: str) -> None:
+        """Cancel any resting SL/TP orders tracked for this position."""
         if self.paper_mode or self._exchange is None:
             return
-        logger.info("Syncing open orders with exchange...")
+        pos = self.ps.get_state(symbol, strategy)
+        if not pos:
+            return
+        for oid_key in ("sl_order_id", "tp_order_id"):
+            oid = pos.get(oid_key)
+            if not oid:
+                continue
+            try:
+                self._exchange.cancel_order(oid, symbol)
+            except Exception as exc:
+                msg = str(exc)
+                if "-2011" in msg or "Unknown order" in msg:
+                    pass  # already cancelled/filled
+                else:
+                    logger.warning("Cancel %s failed %s: %s", oid_key, symbol, exc)
+
+    def sync_open_orders(self) -> None:
+        """On startup: reconcile local state.json with the exchange's view.
+
+        Rules:
+          • Bot state says open but exchange is flat    → drop phantom from state.
+          • Exchange has a position bot didn't open     → log a loud orphan warning
+            (do NOT auto-close: could be user's manual trade).
+          • Pending limit orders tracked locally but    → drop pending (order gone,
+            no longer live on exchange                    re-arm latch).
+        """
+        if self.paper_mode or self._exchange is None:
+            return
+        logger.info("Syncing local state with exchange...")
         try:
             self._exchange.options["warnOnFetchOpenOrdersWithoutSymbol"] = False
-            open_orders = self._exchange.fetch_open_orders()
-            logger.info("Exchange reports %d open orders", len(open_orders))
-            # TODO: full reconciliation logic for live phase
+            ex_positions = self._exchange.fetch_positions()
+            ex_open = {
+                p["symbol"]: p
+                for p in ex_positions
+                if float(p.get("contracts") or 0) != 0
+            }
+            ex_orders = self._exchange.fetch_open_orders()
+            ex_order_ids = {str(o["id"]) for o in ex_orders}
+            logger.info("Exchange reports %d open positions, %d open orders",
+                        len(ex_open), len(ex_orders))
         except Exception as exc:
-            logger.error("sync_open_orders failed: %s", exc)
+            logger.error("sync_open_orders fetch failed: %s", exc)
+            return
+
+        local_positions = self.ps.get_open_positions()
+        local_symbols = {p["symbol"] for p in local_positions}
+
+        # 1. Drop phantom positions from state (bot thinks open, exchange flat)
+        for pos in local_positions:
+            sym = pos["symbol"]
+            if sym not in ex_open:
+                logger.warning(
+                    "PHANTOM %s/%s in state but flat on exchange — removing from state",
+                    pos.get("strategy", "?").upper(), sym,
+                )
+                # Use close_position with zero pnl marker: exit_price=entry_price, full fraction
+                self.ps.close_position(
+                    symbol=sym,
+                    strategy=pos["strategy"],
+                    exit_price=float(pos.get("entry_price") or 0.0),
+                    fraction=float(pos.get("remaining_fraction") or 1.0),
+                    reason="phantom_cleanup",
+                )
+
+        # 2. Flag orphan positions on exchange not tracked by bot
+        for sym, p in ex_open.items():
+            if sym not in local_symbols:
+                size = float(p.get("contracts") or 0)
+                entry = float(p.get("entryPrice") or 0)
+                logger.warning(
+                    "ORPHAN position on exchange not in bot state: %s size=%.4f entry=%.4f — will NOT auto-manage",
+                    sym, size, entry,
+                )
+
+        # 3. Clear pending orders whose exchange_order_id is no longer live
+        from orchestrator.persistence.db import get_state as _gs
+        state = _gs()
+        suffix = "__0"  # live pm
+        to_drop = []
+        for key, pending in state["pending_orders"].items():
+            if not key.endswith(suffix):
+                continue
+            oid = pending.get("exchange_order_id")
+            if oid and str(oid) not in ex_order_ids:
+                to_drop.append((key, pending.get("symbol"), pending.get("strategy")))
+        for key, sym, strat in to_drop:
+            logger.warning("Stale pending order %s — removing from state", key)
+            state["pending_orders"].pop(key, None)
+            if sym and strat:
+                self.ps.set_latch(sym, strat, True)
+
+        from orchestrator.persistence.db import save_state
+        save_state()
+        logger.info("Sync complete.")
 
 
 def _expiry_time(bars: int, interval: str) -> str:
