@@ -12,7 +12,10 @@ load_dotenv()
 ex = ccxt.binanceusdm({
     "apiKey": os.environ["BINANCE_API_KEY"],
     "secret": os.environ["BINANCE_SECRET"],
-    "options": {"defaultType": "future"},
+    "options": {
+        "defaultType": "future",
+        "warnOnFetchOpenOrdersWithoutSymbol": False,
+    },
     "enableRateLimit": True,
 })
 
