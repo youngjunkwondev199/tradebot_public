@@ -55,7 +55,7 @@ Keys are namespaced `{symbol}__{strategy}__{paper_mode_int}`. `pm=1` = paper, `p
 See root CLAUDE.md for full table. Production values on Oracle VM:
 - `USE_LOCAL_STATE=true` — local `state.json`, no S3
 - `PAPER_MODE=false` — live trading
-- `CAPITAL_USDT=150`, `RISK_PER_TRADE=0.005`
+- `CAPITAL_USDT=`, `RISK_PER_TRADE=0.05`
 - `FETCH_N_BARS=300` — enough for SMA200 warmup (not env-overridable)
 
 ## Live Execution Contract (order_manager.py)
