@@ -1,15 +1,19 @@
 """
 Reversion strategy — production strategy.
 
-Status: v9 VALIDATED and PROMOTED (2026-04-07)
-  Walk-Forward OOS PASS: ETH Sharpe=6.471, MaxDD=7.02%, n=44
+Status: v9vol5 VALIDATED and PROMOTED (2026-04-16)
+  Walk-Forward OOS PASS: ETH Sharpe=6.015, MaxDD=7.02%, n=44, WFE=1.154
   Multi-Asset PASS: 4/4 assets (ETH, BTC, SOL, UNI)
-  WFE ratio: 1.145 (OOS Sharpe > IS Sharpe)
+  Combined system improvement vs v9: +2.9% avg Sharpe (BTC +9.0%, ETH +1.7%, UNI +3.0%)
 
-  Change from v8: STRONG_THRESH 15 → 10
-  Effect: ~1.8x more trades in combined system (5.0 → 9.0/month across 10 assets)
+  Change from v9: VWAP(50)-guided TP extension at fill time
+    Long entry below VWAP(50)  → TP_MULT = 2.3  (discount zone, extra room to VWAP mean)
+    Short entry above VWAP(50) → TP_MULT = 2.3  (premium zone, extra room to VWAP mean)
+    Otherwise                  → TP_MULT = 2.0  (baseline unchanged)
+  No entry filters, no latch changes — all other parameters identical to v9.
 
-Source: research/versions/v9_class.py — ReversionV9
+Source: research/versions/v9_vol5_class.py — ReversionVol5
+Prior: research/versions/v9_class.py — ReversionV9
 """
 
 import sys
@@ -21,11 +25,12 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 from shared.indicators import atr as calc_atr, supertrend as calc_supertrend, adx as calc_adx
+from shared.indicators import vwap as calc_vwap
 
 
 class ReversionV9:
     """
-    DI + Supertrend mean reversion strategy (v9) — PRODUCTION.
+    DI + Supertrend mean reversion strategy (v9vol5) — PRODUCTION.
 
     Signal:
       1. Latch when |di_diff| > STRONG_THRESH (strong directional trend)
@@ -34,15 +39,21 @@ class ReversionV9:
       3. Order expires after ORDER_EXPIRY bars; latch re-arms on expiry
 
     Exit:
-      - TP at TP_MULT×ATR from entry
+      - TP at TP_MULT×ATR from entry (2.3× when entry aligns with VWAP, else 2.0×)
       - SL at SL_MULT×ATR from entry (moves to entry after BREAKEVEN_MULT×ATR gain)
       - MAX_HOLD bars expiry
+
+    VWAP rule (v9vol5 addition):
+      - Long fill below VWAP(50)  → TP_MULT = 2.3
+      - Short fill above VWAP(50) → TP_MULT = 2.3
+      - Otherwise                 → TP_MULT = 2.0
     """
 
-    STRONG_THRESH  = 10     # was 15 in v8; ~1.8x more trades
+    STRONG_THRESH  = 10
     ATR_MULT       = 1.5
     SL_MULT        = 3.0
-    TP_MULT        = 2.0
+    TP_MULT        = 2.0    # baseline; overridden by VWAP rule at fill
+    TP_VWAP_BONUS  = 0.3    # added when fill is on correct side of VWAP(50)
     BREAKEVEN_MULT = 1.0
     ORDER_EXPIRY   = 5
     ATR_PERIOD     = 50
@@ -51,6 +62,7 @@ class ReversionV9:
     ADX_PERIOD     = 50
     ADX_SMOOTHING  = 14
     MAX_HOLD       = 111
+    VWAP_PERIOD    = 50     # 50 × 4h ≈ 8.3 days rolling mean
 
     def run(self, df: pd.DataFrame) -> pd.DataFrame:
         high  = df['high']
@@ -62,6 +74,7 @@ class ReversionV9:
                                               self.ST_ATR_PERIOD, self.ST_MULTIPLIER)
         _plus, _minus, _adx, di_diff = calc_adx(high, low, close,
                                                  self.ADX_PERIOD, self.ADX_SMOOTHING)
+        vwap_s = calc_vwap(high, low, close, df['volume'], self.VWAP_PERIOD)
 
         c      = close.values
         h      = high.values
@@ -69,6 +82,7 @@ class ReversionV9:
         atr_v  = atr_s.values
         dir_v  = direction.values
         dif_v  = di_diff.values
+        vwap_v = vwap_s.values
         idx    = df.index
         n      = len(df)
 
@@ -150,7 +164,7 @@ class ReversionV9:
             if pending_short is not None and (bar - pending_short[1]) > self.ORDER_EXPIRY:
                 pending_short = None; strong_latch = True
 
-            # 8. LIMIT FILLS
+            # 8. LIMIT FILLS — VWAP-guided TP at fill bar
             if pending_long is not None:
                 long_price, _ = pending_long
                 if l[bar] <= long_price:
@@ -160,10 +174,14 @@ class ReversionV9:
                                                   entry_p, long_price, ret, -1, 'reverse'))
                         pos = 0; be_active = False
                     if pos == 0:
+                        vwap_val = vwap_v[bar]
+                        tp_mult = self.TP_MULT
+                        if not np.isnan(vwap_val) and long_price < vwap_val:
+                            tp_mult += self.TP_VWAP_BONUS
                         pos = 1; entry_bar = bar; entry_p = long_price
                         entry_atr = atr_
                         sl_p = long_price - self.SL_MULT * atr_
-                        tp_p = long_price + self.TP_MULT * atr_
+                        tp_p = long_price + tp_mult * atr_
                         be_active = False
                     pending_long = None
 
@@ -176,10 +194,14 @@ class ReversionV9:
                                                   entry_p, short_price, ret, 1, 'reverse'))
                         pos = 0; be_active = False
                     if pos == 0:
+                        vwap_val = vwap_v[bar]
+                        tp_mult = self.TP_MULT
+                        if not np.isnan(vwap_val) and short_price > vwap_val:
+                            tp_mult += self.TP_VWAP_BONUS
                         pos = -1; entry_bar = bar; entry_p = short_price
                         entry_atr = atr_
                         sl_p = short_price + self.SL_MULT * atr_
-                        tp_p = short_price - self.TP_MULT * atr_
+                        tp_p = short_price - tp_mult * atr_
                         be_active = False
                     pending_short = None
 

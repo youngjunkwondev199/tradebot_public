@@ -142,3 +142,26 @@ def adx(
         pd.Series(adx_arr, index=idx, name='adx'),
         pd.Series(plus - minus, index=idx, name='di_diff'),
     )
+
+
+def vol_sma(volume: pd.Series, period: int = 20) -> pd.Series:
+    """Simple moving average of volume."""
+    return volume.rolling(period).mean()
+
+
+def relative_volume(volume: pd.Series, period: int = 20) -> pd.Series:
+    """Current volume / vol_sma. Values > 1.0 = above-average volume."""
+    avg = vol_sma(volume, period)
+    return volume / avg.replace(0, np.nan)
+
+
+def obv(close: pd.Series, volume: pd.Series) -> pd.Series:
+    """On-Balance Volume: cumulative volume, +on up bars, -on down bars."""
+    sign = np.sign(close.diff().fillna(0))
+    return (sign * volume).cumsum()
+
+
+def vwap(high: pd.Series, low: pd.Series, close: pd.Series, volume: pd.Series, period: int = 20) -> pd.Series:
+    """Rolling VWAP over `period` bars using typical price (H+L+C)/3."""
+    typical = (high + low + close) / 3.0
+    return (typical * volume).rolling(period).sum() / volume.rolling(period).sum()

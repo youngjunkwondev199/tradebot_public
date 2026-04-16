@@ -6,24 +6,26 @@ Mean reversion on 4h candles. Fires when a strong directional trend (DI latch) r
 system — only runs in bear regime (price < 1h SMA200).
 
 ## Production Class
-**`strategy.py` → `ReversionV9`** (DI latch thresh=10, ST flip limit entry, TP/SL/breakeven/expiry)
+**`strategy.py` → `ReversionV9`** (v9vol5: DI latch thresh=10, ST flip limit entry, VWAP(50)-guided TP, TP/SL/breakeven/expiry)
 
 ## Key Files
 | File | Role |
 |------|------|
-| `strategy.py` | Production class `ReversionV9` |
+| `strategy.py` | Production class `ReversionV9` (v9vol5 body) |
 | `edge_condition.py` | Returns True when 4h DI latch condition is met |
 | `signal_generator.py` | Stateless: returns ENTRY / TP / SL / EXPIRE signals per bar |
-| `research/versions/v9_class.py` | Source for ReversionV9 |
+| `research/versions/v9_class.py` | Source for v9 (prior production) |
+| `research/versions/v9_vol5_class.py` | Source for v9vol5 (current production) |
 | `validation/` | walk_forward.py + multi_asset.py + results/ |
 
 ## Validation Status
 | Version | WF OOS Sharpe | Multi-Asset | Status |
 |---------|--------------|-------------|--------|
 | v8      | 3.877        | 4/4         | PASS (superseded) |
-| v9      | 6.471        | 4/4         | PASS — ACTIVE (2026-04-07) |
+| v9      | 6.471        | 4/4         | PASS (superseded 2026-04-16) |
+| v9vol5  | 6.015        | 4/4         | PASS — ACTIVE (2026-04-16) |
 
-v9 change from v8: STRONG_THRESH lowered 15 → 10 → ~1.8× more trades.
+v9vol5 change from v9: VWAP(50)-guided TP — long below VWAP or short above VWAP → TP_MULT 2.0→2.3. WFE 1.154. Combined system +2.9% avg Sharpe.
 
 ## OOS Combined Results (v9, bear-regime, 10-asset, 2024-01-01→2026-04-01)
 | Asset    | Trades | Return | Sharpe |
