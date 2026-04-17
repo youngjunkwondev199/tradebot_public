@@ -1,12 +1,12 @@
 """
-Combined Multi-Asset Test: SupertrendV23 + ReversionV8, regime-routed.
+Combined Multi-Asset Test: SupertrendV23 + ReversionV9, regime-routed.
 
 Regime routing (SMA200 on 1h):
   price > SMA200  →  SupertrendV23 (trend-following)
-  price < SMA200  →  ReversionV8   (mean reversion)
+  price < SMA200  →  ReversionV9   (mean reversion)
 
 SupertrendV23 already gates entries on price > SMA200 internally.
-ReversionV8 trades are filtered to only those entered while price < SMA200.
+ReversionV9 trades are filtered to only those entered while price < SMA200.
 
 Usage:
     python combined_multi_asset.py
@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "strategies" / "supertrend" / "validation"))
 from walk_forward import get_ohlcv, compute_metrics
 
 from strategies.supertrend.research.versions.v23_atr77_class import SupertrendV23
-from strategies.reversion.strategy import ReversionV9 as ReversionV8
+from strategies.reversion.strategy import ReversionV9
 
 # ---------------------------------------------------------------------------
 # Config
@@ -85,7 +85,7 @@ def run_combined(assets=None):
     if assets is None:
         assets = DEFAULT_ASSETS
     print("=" * 72)
-    print("  Combined Test: SupertrendV23 + ReversionV8  [regime-routed]")
+    print("  Combined Test: SupertrendV23 + ReversionV9  [regime-routed]")
     print(f"  Period : {OOS_START}  →  {OOS_END}")
     print(f"  Assets : {', '.join(assets)}")
     print(f"  Routing: ST when price > SMA{SMA_PERIOD}  |  Rev when price < SMA{SMA_PERIOD}")
@@ -111,8 +111,8 @@ def run_combined(assets=None):
         # --- SupertrendV23: internal SMA200 gate already uses 1h data ---
         st_trades_all = SupertrendV23().run(df_1h)
 
-        # --- ReversionV8 runs on 4h data; apply 1h SMA200 bear-regime filter ---
-        rev_trades_all = ReversionV8().run(df_4h)
+        # --- ReversionV9 runs on 4h data; apply 1h SMA200 bear-regime filter ---
+        rev_trades_all = ReversionV9().run(df_4h)
 
         if not rev_trades_all.empty:
             entry_dates   = pd.DatetimeIndex(rev_trades_all['entry_date'])

@@ -21,3 +21,11 @@ data/cache/
 
 # Raw data files (large, regenerable via data/fetcher.py)
 data/raw/
+
+# Validation caches (regenerable)
+strategies/supertrend/validation/results/cache/
+strategies/reversion/validation/results/cache/
+
+# Claude md files
+*/CLAUDE.md
+CLAUDE.md
