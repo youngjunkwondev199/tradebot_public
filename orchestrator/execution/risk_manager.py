@@ -12,7 +12,6 @@ from orchestrator.portfolio_state import PortfolioState
 logger = logging.getLogger(__name__)
 
 _MIN_SL_DIST = 0.005   # minimum 0.5% SL distance (prevents absurdly large sizes)
-_MAX_SINGLE  = 0.3    # cap any single position at 30% of equity
 
 
 class RiskManager:
@@ -43,14 +42,11 @@ class RiskManager:
         Calculate position size in USDT using fixed fractional risk.
 
           size = (current_equity × risk_per_trade) / sl_distance_fraction
-
-        Capped at max_single (30% of current equity).
         """
         equity = self.ps.get_equity() or self.capital
         sl_dist = abs(entry_price - sl_price) / entry_price
         sl_dist = max(sl_dist, _MIN_SL_DIST)
-        size = (equity * self.risk_per_trade) / sl_dist
-        return min(size, equity * _MAX_SINGLE)
+        return (equity * self.risk_per_trade) / sl_dist
 
     def is_trade_allowed(self, symbol: str, strategy: str) -> tuple[bool, str]:
         """

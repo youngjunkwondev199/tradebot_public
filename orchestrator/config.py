@@ -11,10 +11,10 @@ CAPITAL_USDT    = float(os.getenv("CAPITAL_USDT",    "10000"))
 RISK_PER_TRADE  = float(os.getenv("RISK_PER_TRADE",  "0.05"))   # 5% of equity per trade
 MAX_EXPOSURE    = float(os.getenv("MAX_EXPOSURE",    "0.95"))   # max 95% capital deployed
 MAX_DRAWDOWN    = float(os.getenv("MAX_DRAWDOWN",    "0.2"))   # halt entries at 20% DD
-MAX_POSITIONS   = int(os.getenv("MAX_POSITIONS",     "6"))
+MAX_POSITIONS   = int(os.getenv("MAX_POSITIONS",     "1"))
 
 # ── Universe ──────────────────────────────────────────────────────────────────
-UNIVERSE_SIZE   = int(os.getenv("UNIVERSE_SIZE",     "30"))
+UNIVERSE_SIZE   = int(os.getenv("UNIVERSE_SIZE",     "50"))
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 FETCH_N_BARS    = 300   # bars to fetch per cycle; sufficient for SMA200 warmup

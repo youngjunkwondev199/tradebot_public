@@ -32,30 +32,21 @@ class StrategyRouter:
     def __init__(self, portfolio_state: PortfolioState):
         self.ps = portfolio_state
 
-    def route(
+    def route_management(
         self,
         symbol: str,
         ohlcv_1h: pd.DataFrame,
         ohlcv_4h: pd.DataFrame | None = None,
     ) -> list[dict]:
-        """
-        Evaluate all open positions and potential new entries for one symbol.
-
-        Returns a list of signal dicts (may be empty if action=="none" for all).
-        The caller (scheduler) processes the returned signals.
-        """
+        """Evaluate ONLY open positions and pending orders. Never generates entry signals."""
         signals: list[dict] = []
 
-        in_bull_regime = st_edge(ohlcv_1h)
-
-        # ── Manage existing supertrend position (regardless of current regime) ──
         st_position = self.ps.get_state(symbol, "supertrend")
         if st_position:
             sig = st_sig.get_signal(ohlcv_1h, st_position, symbol=symbol)
             if sig["action"] != "none":
                 signals.append(sig)
 
-        # ── Manage existing reversion position / pending order ─────────────────
         rev_position = self.ps.get_state(symbol, "reversion")
         rev_pending  = self.ps.get_pending_order(symbol, "reversion")
         if rev_position or rev_pending:
@@ -69,15 +60,40 @@ class StrategyRouter:
             if sig["action"] != "none":
                 signals.append(sig)
 
-        # ── New entry: only if no position/pending already open for that strategy ──
+        return [s for s in signals if s.get("action", "none") != "none"]
+
+    def evaluate_entry(
+        self,
+        symbol: str,
+        ohlcv_1h: pd.DataFrame,
+        ohlcv_4h: pd.DataFrame | None = None,
+    ) -> tuple[dict, float] | None:
+        """
+        Evaluate whether this symbol has a valid new entry signal.
+
+        Returns (signal_dict, rvol) if an entry exists, else None.
+        RVOL is last bar's relative_volume(period=20) from 1h OHLCV.
+        NaN RVOL → 0.0 (caller filters these out).
+        """
+        import numpy as np
+        from shared.indicators import relative_volume as _rvol
+
+        rvol_series = _rvol(ohlcv_1h["volume"], period=20)
+        rvol_val = float(rvol_series.iloc[-1])
+        if np.isnan(rvol_val):
+            rvol_val = 0.0
+
+        in_bull_regime = st_edge(ohlcv_1h)
+
         if in_bull_regime:
-            # Bull regime → supertrend may enter
+            st_position = self.ps.get_state(symbol, "supertrend")
             if st_position is None:
                 sig = st_sig.get_signal(ohlcv_1h, None, symbol=symbol)
-                if sig["action"] != "none":
-                    signals.append(sig)
+                if sig["action"] not in ("none", None):
+                    return sig, rvol_val
         else:
-            # Bear/ranging → reversion may enter
+            rev_position = self.ps.get_state(symbol, "reversion")
+            rev_pending  = self.ps.get_pending_order(symbol, "reversion")
             if rev_position is None and rev_pending is None and ohlcv_4h is not None:
                 latch = self.ps.get_latch(symbol, "reversion")
                 dummy_pos = {"strong_latch": latch}
@@ -88,12 +104,20 @@ class StrategyRouter:
                     symbol=symbol,
                     pending_order=None,
                 )
-                # Update persisted latch from signal response
                 if "strong_latch_update" in sig:
                     self.ps.set_latch(symbol, "reversion", sig["strong_latch_update"])
                 if sig.get("strong_latch_reset"):
                     self.ps.set_latch(symbol, "reversion", False)
-                if sig["action"] != "none":
-                    signals.append(sig)
+                if sig["action"] not in ("none", None):
+                    return sig, rvol_val
 
-        return [s for s in signals if s.get("action", "none") != "none"]
+        return None
+
+    def route(
+        self,
+        symbol: str,
+        ohlcv_1h: pd.DataFrame,
+        ohlcv_4h: pd.DataFrame | None = None,
+    ) -> list[dict]:
+        """Backward-compat alias: returns management signals only."""
+        return self.route_management(symbol, ohlcv_1h, ohlcv_4h)

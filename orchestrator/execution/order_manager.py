@@ -105,6 +105,12 @@ class OrderManager:
             logger.info("SKIP %s %s: %s", strategy.upper(), symbol, reason)
             return
 
+        try:
+            self._ensure_isolated_margin(symbol)
+        except Exception:
+            logger.error("SKIP %s %s: failed to set isolated margin", strategy.upper(), symbol)
+            return
+
         size_usdt = self.rm.size_position(entry_price, sl_price)
         if size_usdt < 1.0:
             logger.info("SKIP %s %s: position size too small (%.2f)", strategy, symbol, size_usdt)
@@ -215,6 +221,28 @@ class OrderManager:
         except Exception as exc:
             logger.error("Limit order failed %s: %s", symbol, exc)
             return None
+
+    # ── Margin & leverage setup ───────────────────────────────────────────────
+
+    def _ensure_isolated_margin(self, symbol: str) -> None:
+        """Set isolated margin mode and configured leverage before entry (live only)."""
+        if self.paper_mode or self._exchange is None:
+            return
+        from orchestrator.config import LEVERAGE
+        ccxt_symbol = self._exchange.market(symbol)["symbol"]
+        try:
+            self._exchange.set_margin_mode("isolated", ccxt_symbol)
+        except Exception as exc:
+            msg = str(exc)
+            if "-4046" in msg or "No need to change margin type" in msg:
+                pass  # already isolated — fine
+            else:
+                logger.error("set_margin_mode failed %s: %s", symbol, exc)
+                raise
+        try:
+            self._exchange.set_leverage(LEVERAGE, ccxt_symbol)
+        except Exception as exc:
+            logger.warning("set_leverage failed %s: %s", symbol, exc)  # non-fatal
 
     # ── Paper: check pending limit fills ─────────────────────────────────────
 
@@ -501,6 +529,68 @@ class OrderManager:
         from orchestrator.persistence.db import save_state
         save_state()
         logger.info("Sync complete.")
+
+    def sync_positions_from_exchange(self) -> None:
+        """
+        Per-cycle reconciliation: compare exchange positions with local state.
+
+        - State open, exchange flat  → SL/TP was hit; close at fill price from order history.
+        - State open, exchange open  → no-op (normal).
+        - State empty, exchange open → log orphan warning.
+        """
+        if self.paper_mode or self._exchange is None:
+            return
+        try:
+            ex_positions = self._exchange.fetch_positions()
+            # Convert ccxt "BTC/USDT:USDT" → plain "BTCUSDT" for matching local state
+            ex_open = {
+                p["symbol"].split("/")[0] + "USDT": p
+                for p in ex_positions
+                if float(p.get("contracts") or 0) != 0
+            }
+        except Exception as exc:
+            logger.error("sync_positions_from_exchange fetch failed: %s", exc)
+            return
+
+        local_positions = self.ps.get_open_positions()
+        local_symbols = {p["symbol"] for p in local_positions}
+
+        # State open but exchange flat → SL/TP filled while bot was running
+        for pos in local_positions:
+            sym = pos["symbol"]
+            if sym not in ex_open:
+                exit_price = float(pos.get("sl_price") or pos.get("entry_price") or 0.0)
+                sl_order_id = pos.get("sl_order_id")
+                if sl_order_id:
+                    try:
+                        order = self._exchange.fetch_order(sl_order_id, sym)
+                        exit_price = float(order.get("average") or order.get("price") or exit_price)
+                    except Exception as exc:
+                        logger.warning("Could not fetch SL order %s for %s: %s — using sl_price",
+                                       sl_order_id, sym, exc)
+                logger.info(
+                    "SYNC: %s/%s closed on exchange (SL/TP hit) @ %.4f — removing from state",
+                    pos.get("strategy", "?").upper(), sym, exit_price,
+                )
+                self.ps.close_position(
+                    symbol=sym,
+                    strategy=pos["strategy"],
+                    exit_price=exit_price,
+                    fraction=float(pos.get("remaining_fraction") or 1.0),
+                    reason="sl_hit_sync",
+                )
+
+        # Exchange open but not in state → orphan
+        for sym in ex_open:
+            if sym not in local_symbols:
+                p = ex_open[sym]
+                logger.warning(
+                    "SYNC ORPHAN: %s size=%.4f entry=%.4f — not in bot state, will NOT auto-manage",
+                    sym, float(p.get("contracts") or 0), float(p.get("entryPrice") or 0),
+                )
+
+        from orchestrator.persistence.db import save_state
+        save_state()
 
 
 def _expiry_time(bars: int, interval: str) -> str:

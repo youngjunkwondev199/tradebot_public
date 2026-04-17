@@ -73,12 +73,12 @@ def build_engine(
     universe_size: int,
 ) -> TradingScheduler:
     ps      = PortfolioState(paper_mode=paper_mode, initial_equity=capital)
-    scanner = MarketScanner(universe_size=universe_size)
     rm      = RiskManager(ps, capital=capital)
     om      = OrderManager(
         ps, rm, paper_mode=paper_mode,
         api_key=BINANCE_API_KEY, secret=BINANCE_SECRET,
     )
+    scanner = MarketScanner(universe_size=universe_size, exchange=om._exchange)
     router  = StrategyRouter(ps)
     sched   = TradingScheduler(
         ps, rm, om, scanner, router,
@@ -121,7 +121,10 @@ def main() -> None:
     engine = build_engine(paper_mode, args.capital, args.universe)
 
     # Load or refresh universe
-    engine.scanner.load_universe()
+    if paper_mode:
+        engine.scanner.load_universe()
+    else:
+        engine.scanner.refresh_universe_from_volume()
 
     # Live mode: sync open orders on startup
     if not paper_mode:

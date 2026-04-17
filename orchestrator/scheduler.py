@@ -85,30 +85,61 @@ class TradingScheduler:
         t0 = time.monotonic()
         logger.info("=== 1h cycle start ===")
         try:
+            # Reconcile exchange positions before processing signals
+            self.om.sync_positions_from_exchange()
+
             data_1h = self.scanner.scan("1h")
             if not data_1h:
                 logger.warning("1h scan returned no data")
                 return
 
+            entry_candidates: list[tuple[dict, float, pd.DataFrame]] = []
+
+            # Phase 1: management signals — process immediately for all symbols
             for symbol, ohlcv_1h in data_1h.items():
                 ohlcv_4h = self._cache_4h.get(symbol)
-                signals  = self.router.route(symbol, ohlcv_1h, ohlcv_4h)
-                for sig in signals:
-                    # For paper mode, next_bar is not available at signal time;
-                    # use the signal bar's close as the fill reference.
-                    next_bar = {
-                        "open":      float(ohlcv_1h["open"].iloc[-1]),
-                        "high":      float(ohlcv_1h["high"].iloc[-1]),
-                        "low":       float(ohlcv_1h["low"].iloc[-1]),
-                        "close":     float(ohlcv_1h["close"].iloc[-1]),
-                        "timestamp": ohlcv_1h.index[-1],
-                    }
+                next_bar = {
+                    "open":      float(ohlcv_1h["open"].iloc[-1]),
+                    "high":      float(ohlcv_1h["high"].iloc[-1]),
+                    "low":       float(ohlcv_1h["low"].iloc[-1]),
+                    "close":     float(ohlcv_1h["close"].iloc[-1]),
+                    "timestamp": ohlcv_1h.index[-1],
+                }
+                for sig in self.router.route_management(symbol, ohlcv_1h, ohlcv_4h):
                     try:
                         self.om.process_signal(sig, next_bar=next_bar)
                         self._alert_on_trade(sig)
                     except Exception as exc:
-                        logger.error("process_signal failed %s: %s", symbol, exc)
+                        logger.error("process_signal (mgmt) failed %s: %s", symbol, exc)
                         self._alert(f"ERROR {symbol}: {exc}")
+
+                # Phase 1b: collect entry candidates
+                result = self.router.evaluate_entry(symbol, ohlcv_1h, ohlcv_4h)
+                if result is not None:
+                    sig, rvol = result
+                    entry_candidates.append((sig, rvol, ohlcv_1h))
+
+            # Phase 2: pick highest-RVOL entry candidate
+            valid = [(s, r, df) for s, r, df in entry_candidates if r > 0.0]
+            valid.sort(key=lambda x: x[1], reverse=True)
+            if valid:
+                best_sig, best_rvol, best_df = valid[0]
+                logger.info("RVOL pick: %s rvol=%.2f (%d candidates)",
+                            best_sig["symbol"], best_rvol, len(valid))
+                next_bar = {
+                    "open":      float(best_df["open"].iloc[-1]),
+                    "high":      float(best_df["high"].iloc[-1]),
+                    "low":       float(best_df["low"].iloc[-1]),
+                    "close":     float(best_df["close"].iloc[-1]),
+                    "timestamp": best_df.index[-1],
+                }
+                try:
+                    self.om.process_signal(best_sig, next_bar=next_bar)
+                    self._alert_on_trade(best_sig)
+                except Exception as exc:
+                    logger.error("process_signal (entry) failed %s: %s",
+                                 best_sig["symbol"], exc)
+                    self._alert(f"ENTRY ERROR {best_sig['symbol']}: {exc}")
 
             self.ps.snapshot_equity()
 
@@ -125,6 +156,9 @@ class TradingScheduler:
         t0 = time.monotonic()
         logger.info("=== 4h cycle start ===")
         try:
+            # Reconcile exchange positions before processing signals
+            self.om.sync_positions_from_exchange()
+
             data_4h = self.scanner.scan("4h")
             data_1h = self.scanner.scan("1h")
             if not data_4h:
@@ -134,29 +168,58 @@ class TradingScheduler:
             # Refresh cache
             self._cache_4h = data_4h
 
+            entry_candidates: list[tuple[dict, float, pd.DataFrame]] = []
+
+            # Phase 1: pending fills + management signals
             for symbol, ohlcv_4h in data_4h.items():
                 ohlcv_1h = data_1h.get(symbol)
                 if ohlcv_1h is None:
                     continue
 
-                # Check pending limit fills before routing
                 bar_4h = {
                     "open":  float(ohlcv_4h["open"].iloc[-1]),
                     "high":  float(ohlcv_4h["high"].iloc[-1]),
                     "low":   float(ohlcv_4h["low"].iloc[-1]),
                     "close": float(ohlcv_4h["close"].iloc[-1]),
                 }
+                next_bar = {**bar_4h, "timestamp": ohlcv_4h.index[-1]}
+
                 self.om.check_pending_fills(symbol, "reversion", bar_4h)
 
-                signals = self.router.route(symbol, ohlcv_1h, ohlcv_4h)
-                for sig in signals:
-                    next_bar = {**bar_4h, "timestamp": ohlcv_4h.index[-1]}
+                for sig in self.router.route_management(symbol, ohlcv_1h, ohlcv_4h):
                     try:
                         self.om.process_signal(sig, next_bar=next_bar)
                         self._alert_on_trade(sig)
                     except Exception as exc:
-                        logger.error("process_signal failed %s: %s", symbol, exc)
+                        logger.error("process_signal (mgmt) failed %s: %s", symbol, exc)
                         self._alert(f"ERROR {symbol}: {exc}")
+
+                result = self.router.evaluate_entry(symbol, ohlcv_1h, ohlcv_4h)
+                if result is not None:
+                    sig, rvol = result
+                    entry_candidates.append((sig, rvol, ohlcv_4h))
+
+            # Phase 2: pick highest-RVOL entry candidate
+            valid = [(s, r, df) for s, r, df in entry_candidates if r > 0.0]
+            valid.sort(key=lambda x: x[1], reverse=True)
+            if valid:
+                best_sig, best_rvol, best_df = valid[0]
+                logger.info("RVOL pick: %s rvol=%.2f (%d candidates)",
+                            best_sig["symbol"], best_rvol, len(valid))
+                next_bar = {
+                    "open":      float(best_df["open"].iloc[-1]),
+                    "high":      float(best_df["high"].iloc[-1]),
+                    "low":       float(best_df["low"].iloc[-1]),
+                    "close":     float(best_df["close"].iloc[-1]),
+                    "timestamp": best_df.index[-1],
+                }
+                try:
+                    self.om.process_signal(best_sig, next_bar=next_bar)
+                    self._alert_on_trade(best_sig)
+                except Exception as exc:
+                    logger.error("process_signal (entry) failed %s: %s",
+                                 best_sig["symbol"], exc)
+                    self._alert(f"ENTRY ERROR {best_sig['symbol']}: {exc}")
 
             self.ps.snapshot_equity()
 
@@ -169,7 +232,7 @@ class TradingScheduler:
 
     def refresh_universe_job(self) -> None:
         try:
-            self.scanner.refresh_universe()
+            self.scanner.refresh_universe_from_volume()
         except Exception as exc:
             logger.error("Universe refresh failed: %s", exc)
 

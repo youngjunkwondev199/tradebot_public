@@ -19,15 +19,26 @@ _MAX_WORKERS = 5   # safe for Binance rate limits (30 coins × 2 weight = 60/120
 class MarketScanner:
     """Maintains the tradeable coin universe and provides OHLCV snapshots."""
 
-    def __init__(self, universe_size: int = UNIVERSE_SIZE):
+    def __init__(self, universe_size: int = UNIVERSE_SIZE, exchange=None):
         self.universe_size = universe_size
         self.universe: list[str] = []
+        self._exchange = exchange
 
     def refresh_universe(self) -> list[str]:
         """Reload the universe from CoinGecko (or cache)."""
         from data.universe import refresh_universe
         self.universe = refresh_universe(n=self.universe_size)
         logger.info("Universe refreshed: %d symbols", len(self.universe))
+        return self.universe
+
+    def refresh_universe_from_volume(self) -> list[str]:
+        """Reload universe from Binance 24h volume ranking (live mode)."""
+        if self._exchange is None:
+            logger.warning("No exchange object — falling back to CoinGecko universe")
+            return self.refresh_universe()
+        from data.universe import get_top_volume_n
+        self.universe = get_top_volume_n(self._exchange, n=self.universe_size)
+        logger.info("Volume universe refreshed: %d symbols", len(self.universe))
         return self.universe
 
     def load_universe(self) -> list[str]:

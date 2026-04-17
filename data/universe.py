@@ -78,6 +78,38 @@ def get_top_n(n: int = 30, quote: str = "USDT") -> list[str]:
     return result
 
 
+_STABLE_BASES = {
+    "USDT", "USDC", "BUSD", "TUSD", "FDUSD", "DAI",
+    "USDP", "USDD", "USDE", "PYUSD", "GUSD", "SUSD",
+}
+
+
+def get_top_volume_n(exchange, n: int = 50) -> list[str]:
+    """
+    Return top-N Binance Futures symbols by 24h quote volume.
+
+    Args:
+        exchange: ccxt.binanceusdm instance (authenticated or public).
+        n:        Number of symbols to return.
+
+    Returns:
+        List of plain USDT symbols e.g. ["BTCUSDT", "ETHUSDT", ...].
+    """
+    tickers = exchange.fetch_tickers()
+    candidates: list[tuple[str, float]] = []
+    for ccxt_sym, ticker in tickers.items():
+        if not ccxt_sym.endswith(":USDT"):
+            continue
+        base = ccxt_sym.split("/")[0]
+        if base in _STABLE_BASES:
+            continue
+        vol = float(ticker.get("quoteVolume") or 0.0)
+        if vol > 0:
+            candidates.append((base + "USDT", vol))
+    candidates.sort(key=lambda x: x[1], reverse=True)
+    return [s for s, _ in candidates[:n]]
+
+
 # back-compat alias
 def get_top100(quote: str = "USDT", exchange: str = "binance") -> list[str]:
     return get_top_n(100, quote)
