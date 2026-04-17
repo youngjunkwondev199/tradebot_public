@@ -537,9 +537,21 @@ class OrderManager:
         - State open, exchange flat  → SL/TP was hit; close at fill price from order history.
         - State open, exchange open  → no-op (normal).
         - State empty, exchange open → log orphan warning.
+        Also syncs equity from exchange balance (totalMarginBalance) as source of truth.
         """
         if self.paper_mode or self._exchange is None:
             return
+
+        # Sync equity from exchange (wallet + unrealized PnL = true mark-to-market equity)
+        try:
+            bal = self._exchange.fetch_balance()
+            margin_balance = float(bal["info"]["totalMarginBalance"])
+            if margin_balance > 0:
+                self.ps._equity = margin_balance
+                logger.info("Equity synced from exchange: %.2f USDT", margin_balance)
+        except Exception as exc:
+            logger.warning("fetch_balance failed — keeping last known equity: %s", exc)
+
         try:
             ex_positions = self._exchange.fetch_positions()
             # Convert ccxt "BTC/USDT:USDT" → plain "BTCUSDT" for matching local state
