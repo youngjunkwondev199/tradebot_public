@@ -29,3 +29,6 @@ strategies/reversion/validation/results/cache/
 # Claude md files
 */CLAUDE.md
 CLAUDE.md
+
+# Windows Zone.Identifier metadata
+*:Zone.Identifier
