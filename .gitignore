@@ -25,6 +25,10 @@ data/raw/
 # Validation caches (regenerable)
 strategies/supertrend/validation/results/cache/
 strategies/reversion/validation/results/cache/
+*.parquet
+
+# Local runtime state
+state.json
 
 # Claude md files
 */CLAUDE.md
