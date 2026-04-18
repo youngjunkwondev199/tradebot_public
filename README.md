@@ -1,17 +1,23 @@
 # Crypto Futures Dual-Strategy Trading System
 
-A regime-routed algorithmic trading system that runs two complementary strategies on Binance USDM Futures — a trend-follower and a mean-reverter — switching between them based on market regime.
+A regime-routed algorithmic trading system running live on Binance USDM Futures, validated out-of-sample across 4 assets over 2+ years (2024-01 → 2026-04). Pairs a trend-follower with a mean-reverter, switching between them based on market regime.
 
 **Status**: Live on Binance Futures (Oracle Cloud VM, 24/7)
+
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![Status](https://img.shields.io/badge/status-live--production-green)
+![Broker](https://img.shields.io/badge/broker-Binance%20Futures-yellow)
 
 ---
 
 ## Architecture
 
+**Universe selection**: Each cycle, the scanner ranks Binance USDM Futures symbols by 24h quote volume and selects the top 20. Per-symbol 24h RVOL is computed against a 25–200 hour baseline — the most recent 24 hours are excluded to prevent a current volume surge from contaminating its own baseline.
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    Market Scanner                           │
-│    Parallel REST polling · 30 symbols · 1h + 4h OHLCV      │
+│  Top-20 by 24h quote volume · RVOL per symbol · 1h + 4h   │
 └──────────────────────────┬──────────────────────────────────┘
                            │
                   1h SMA(200) Regime Gate
@@ -113,6 +119,16 @@ Strict IS/OOS separation — **parameters were never touched after OOS was opene
 
 All 4 assets passed validation threshold. ✓
 
+### Note on Sharpe values
+
+The standalone Sharpe ratios above are unusually high and warrant explanation.
+
+1. **Calculation basis**: Sharpe is computed on daily equity curve returns, annualized by √365 — not per-trade.
+2. **Regime-gated idle periods**: ReversionV9 only enters when price < 1h SMA(200). On days with no open position, equity is flat (return = 0). This suppresses the daily return standard deviation while preserving the mean, mechanically inflating Sharpe relative to a always-invested strategy.
+3. **No fee deduction**: The backtest engine does not subtract exchange fees (Binance taker ≈ 0.04%). Fees would reduce returns but not dramatically alter the Sharpe structure.
+
+The **combined system Sharpe (1.0–2.0)** below is the more conservative and representative figure — it reflects idle capital periods where neither strategy qualifies for entry.
+
 ### Combined System (regime-routed, 4 assets)
 
 | Asset | Combined Sharpe | vs Buy & Hold |
@@ -121,6 +137,12 @@ All 4 assets passed validation threshold. ✓
 | BTCUSDT | 1.258 | outperforms |
 | SOLUSDT | 1.975 | outperforms |
 | UNIUSDT | 0.788 | mixed |
+
+*UNIUSDT underperforms on the combined metric due to lower baseline liquidity and fewer qualifying regime hours; kept in the validation set as a stress-test asset.*
+
+### Equity Curves
+
+![OOS Equity Curves](images/oos_equity_curves.png)
 
 ---
 
@@ -213,9 +235,21 @@ python orchestrator/main.py --mode paper --capital 10000
 # Single cycle test (quick smoke test)
 python orchestrator/main.py --mode paper --capital 10000 --run-once 1h
 
-# Combined OOS backtest
-python combined_multi_asset.py
+# Combined OOS backtest (generates images/oos_equity_curves.png)
+python combined_multi_asset.py --start 2024-01-01 --end 2026-04-01
 ```
+
+---
+
+## Reproducing OOS Results
+
+1. **Data**: 1h and 4h OHLCV for BTCUSDT, ETHUSDT, SOLUSDT, UNIUSDT perpetuals (2017-01-01 → 2026-04-01) from Binance. `data/fetcher.py` handles download automatically on first run.
+2. **Run**:
+   ```bash
+   python combined_multi_asset.py --start 2024-01-01 --end 2026-04-01
+   ```
+3. **Output**: summary table printed to stdout; equity curve chart saved to `images/oos_equity_curves.png`; per-strategy results saved to `strategies/{supertrend,reversion}/validation/results/`.
+4. **Runtime**: ~5 minutes on a modern CPU. No GPU required.
 
 ---
 

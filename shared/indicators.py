@@ -157,19 +157,19 @@ def relative_volume(volume: pd.Series, period: int = 20) -> pd.Series:
 
 def relative_volume_24h(
     current_quote_vol: float,
-    daily_ohlcv: pd.DataFrame,
+    hourly_ohlcv: pd.DataFrame,
     lookback_start: int = 24,
     lookback_end: int = 200,
 ) -> float:
     """
-    RVOL = current 24h quoteVolume / mean daily quoteVolume over [t-lookback_end : t-lookback_start].
+    RVOL = current 24h quoteVolume / mean hourly quoteVolume over [t-lookback_end : t-lookback_start] hours.
 
-    Baseline excludes the most recent lookback_start days to avoid contamination
+    Baseline excludes the most recent lookback_start hours to avoid contamination
     from a recent volume surge. Uses volume * close as quoteVolume proxy.
     Returns 0.0 if insufficient data.
     """
-    daily_qvol = daily_ohlcv["volume"] * daily_ohlcv["close"]
-    baseline = daily_qvol.iloc[-lookback_end:-lookback_start]
+    hourly_qvol = hourly_ohlcv["volume"] * hourly_ohlcv["close"]
+    baseline = hourly_qvol.iloc[-lookback_end:-lookback_start]
     if len(baseline) < 10:
         return 0.0
     avg = float(baseline.mean())

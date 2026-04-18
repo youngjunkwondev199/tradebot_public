@@ -10,6 +10,8 @@ ReversionV9 trades are filtered to only those entered while price < SMA200.
 
 Usage:
     python combined_multi_asset.py
+    python combined_multi_asset.py --start 2024-01-01 --end 2026-04-01
+    python combined_multi_asset.py --no-plot
 """
 
 import sys
@@ -27,7 +29,7 @@ from strategies.supertrend.research.versions.v23_atr77_class import SupertrendV2
 from strategies.reversion.strategy import ReversionV9
 
 # ---------------------------------------------------------------------------
-# Config
+# Config (overridable via CLI)
 # ---------------------------------------------------------------------------
 OOS_START = "2024-01-01"
 OOS_END   = "2026-04-01"
@@ -66,6 +68,92 @@ def regime_at(entry_dates: pd.DatetimeIndex, df_1h: pd.DataFrame, sma200: pd.Ser
     return close_at_entry > sma_at_entry
 
 
+def build_equity_curve(trades: pd.DataFrame, df_price: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """
+    Returns (strategy_equity, bnh_equity) both starting at 1.0.
+
+    strategy_equity: step-function at each trade exit date
+    bnh_equity: close / close[0], daily resampled
+    """
+    start_ts = df_price.index[0]
+
+    if trades.empty:
+        flat = pd.Series([1.0, 1.0], index=[start_ts, df_price.index[-1]])
+        bnh  = df_price["close"].resample("D").last().ffill()
+        bnh  = bnh / bnh.iloc[0]
+        return flat, bnh
+
+    returns      = trades["return_pct"].values / 100.0
+    equity_vals  = np.cumprod(1 + returns)
+    exit_dates   = pd.to_datetime(trades["exit_date"])
+
+    strategy_eq = pd.Series(equity_vals, index=exit_dates)
+    strategy_eq = pd.concat([pd.Series([1.0], index=[start_ts]), strategy_eq])
+    strategy_eq = strategy_eq[~strategy_eq.index.duplicated(keep="last")].sort_index()
+
+    bnh = df_price["close"].resample("D").last().ffill()
+    bnh = bnh / bnh.iloc[0]
+
+    return strategy_eq, bnh
+
+
+def save_equity_curves(asset_results: list[dict], out_path: Path) -> None:
+    """Plot 2×2 OOS equity curves (strategy vs buy-and-hold) and save as PNG."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import matplotlib.dates as mdates
+    except ImportError:
+        print("  [skip] matplotlib not installed — equity curve plot skipped")
+        return
+
+    fig, axes = plt.subplots(2, 2, figsize=(14, 8))
+    fig.suptitle(
+        f"OOS Equity Curves ({asset_results[0]['start']} → {asset_results[0]['end']})"
+        "  —  Combined Strategy vs Buy & Hold",
+        fontsize=13, fontweight="bold",
+    )
+
+    colors = {"strategy": "#2563EB", "bnh": "#9CA3AF"}
+
+    for ax, res in zip(axes.flat, asset_results):
+        strategy_eq: pd.Series = res["strategy_eq"]
+        bnh_eq:      pd.Series = res["bnh_eq"]
+        symbol    = res["symbol"]
+        sharpe    = res["sharpe"]
+        total_ret = res["total_return_pct"]
+
+        # Reindex strategy to daily for smooth stepped line
+        daily_idx       = bnh_eq.index
+        strategy_daily  = strategy_eq.reindex(daily_idx.union(strategy_eq.index))
+        strategy_daily  = strategy_daily.ffill().reindex(daily_idx)
+
+        ax.plot(daily_idx, strategy_daily.values,
+                label=f"Strategy  {total_ret:+.1f}%",
+                color=colors["strategy"], linewidth=1.5)
+        ax.plot(daily_idx, bnh_eq.values,
+                label="Buy & Hold",
+                color=colors["bnh"], linewidth=1.2, linestyle="--", alpha=0.8)
+
+        sharpe_str = f"{sharpe:.2f}" if sharpe is not None else "N/A"
+        ax.set_title(f"{symbol}  |  Sharpe {sharpe_str}", fontsize=10, fontweight="bold")
+        ax.axhline(1.0, color="black", linewidth=0.5, alpha=0.4)
+        ax.legend(fontsize=8, loc="upper left")
+        ax.set_ylabel("Equity (start = 1.0)", fontsize=8)
+        ax.grid(True, alpha=0.25)
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+        ax.xaxis.set_major_locator(mdates.MonthLocator(interval=3))
+        ax.tick_params(axis="x", labelsize=7, rotation=30)
+        ax.tick_params(axis="y", labelsize=8)
+
+    plt.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=150, bbox_inches="tight")
+    plt.close()
+    print(f"\n  Equity curve saved → {out_path}")
+
+
 def combine_trades(st_trades: pd.DataFrame, rev_trades: pd.DataFrame) -> pd.DataFrame:
     parts = []
     if not st_trades.empty:
@@ -81,9 +169,15 @@ def combine_trades(st_trades: pd.DataFrame, rev_trades: pd.DataFrame) -> pd.Data
 # Main
 # ---------------------------------------------------------------------------
 
-def run_combined(assets=None):
+def run_combined(assets=None, start=None, end=None, plot=True):
+    global OOS_START, OOS_END
+    if start:
+        OOS_START = start
+    if end:
+        OOS_END = end
     if assets is None:
         assets = DEFAULT_ASSETS
+
     print("=" * 72)
     print("  Combined Test: SupertrendV23 + ReversionV9  [regime-routed]")
     print(f"  Period : {OOS_START}  →  {OOS_END}")
@@ -94,6 +188,7 @@ def run_combined(assets=None):
     print("=" * 72)
 
     rows = []
+    asset_results = []  # for equity curve plot
 
     for symbol in assets:
         print(f"\n[{symbol}]")
@@ -167,6 +262,17 @@ def run_combined(assets=None):
             "B&H%":         bnh,
         })
 
+        strategy_eq, bnh_eq = build_equity_curve(combined, df_1h)
+        asset_results.append({
+            "symbol":           symbol,
+            "strategy_eq":      strategy_eq,
+            "bnh_eq":           bnh_eq,
+            "sharpe":           metrics["sharpe"],
+            "total_return_pct": metrics["total_return_pct"],
+            "start":            OOS_START,
+            "end":              OOS_END,
+        })
+
     # Summary table
     print()
     print("=" * 72)
@@ -202,11 +308,18 @@ def run_combined(assets=None):
     )
     print("=" * 72)
 
+    if plot and asset_results:
+        out = ROOT / "images" / "oos_equity_curves.png"
+        save_equity_curves(asset_results, out)
+
 
 if __name__ == "__main__":
     import argparse
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description="Combined multi-asset OOS backtest")
     p.add_argument("--assets", nargs="+", default=DEFAULT_ASSETS,
-                   help="List of assets to test, e.g. BTCUSDT ETHUSDT ...")
+                   help="Symbols to test, e.g. BTCUSDT ETHUSDT")
+    p.add_argument("--start", default=None, help="OOS start date, e.g. 2024-01-01")
+    p.add_argument("--end",   default=None, help="OOS end date,   e.g. 2026-04-01")
+    p.add_argument("--no-plot", action="store_true", help="Skip equity curve chart")
     args = p.parse_args()
-    run_combined(args.assets)
+    run_combined(args.assets, start=args.start, end=args.end, plot=not args.no_plot)

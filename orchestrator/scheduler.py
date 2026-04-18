@@ -88,19 +88,19 @@ class TradingScheduler:
 
     def _compute_rvol_map(self, entry_universe: set[str]) -> dict[str, float]:
         """
-        Fetch 300 daily bars for entry_universe and compute per-symbol RVOL.
+        Fetch 300 hourly bars for entry_universe and compute per-symbol RVOL.
 
-        RVOL = current 24h quoteVolume / mean daily quoteVolume[t-200 : t-24]
+        RVOL = current 24h quoteVolume / mean hourly quoteVolume[t-200h : t-24h]
         Returns {symbol: rvol_val}; missing/failed symbols get 0.0.
         """
         from shared.indicators import relative_volume_24h
-        data_1d = self.scanner.scan("1d", symbols=list(entry_universe), n_bars=300)
+        data_1h = self.scanner.scan("1h", symbols=list(entry_universe), n_bars=300)
         rvol_map: dict[str, float] = {}
         for sym in entry_universe:
             qvol = self.scanner.current_quote_volumes.get(sym, 0.0)
-            daily_df = data_1d.get(sym)
-            if daily_df is not None and qvol > 0:
-                rvol_map[sym] = relative_volume_24h(qvol, daily_df)
+            hourly_df = data_1h.get(sym)
+            if hourly_df is not None and qvol > 0:
+                rvol_map[sym] = relative_volume_24h(qvol, hourly_df)
             else:
                 rvol_map[sym] = 0.0
         return rvol_map
