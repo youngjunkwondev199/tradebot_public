@@ -14,7 +14,7 @@ MAX_DRAWDOWN    = float(os.getenv("MAX_DRAWDOWN",    "0.2"))   # halt entries at
 MAX_POSITIONS   = int(os.getenv("MAX_POSITIONS",     "1"))
 
 # ── Universe ──────────────────────────────────────────────────────────────────
-UNIVERSE_SIZE   = int(os.getenv("UNIVERSE_SIZE",     "50"))
+UNIVERSE_SIZE   = int(os.getenv("UNIVERSE_SIZE",     "20"))
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 FETCH_N_BARS    = 300   # bars to fetch per cycle; sufficient for SMA200 warmup

@@ -75,6 +75,21 @@ class PortfolioState:
         deployed = sum(p["full_size_usdt"] * p["remaining_fraction"] for p in positions)
         return deployed / self._equity
 
+    def get_held_symbols(self) -> set[str]:
+        """Return symbols with an open position or a pending order."""
+        state = _global_state()
+        suffix = f"__{self._pm}"
+        symbols: set[str] = set()
+        for key, pos in state["positions"].items():
+            if key.endswith(suffix):
+                symbols.add(pos["symbol"])
+        for key, pending in state["pending_orders"].items():
+            if key.endswith(suffix):
+                sym = pending.get("symbol")
+                if sym:
+                    symbols.add(sym)
+        return symbols
+
     def get_open_count(self) -> int:
         return len(self.get_open_positions())
 

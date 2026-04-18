@@ -155,6 +155,29 @@ def relative_volume(volume: pd.Series, period: int = 20) -> pd.Series:
     return volume / avg.replace(0, np.nan)
 
 
+def relative_volume_24h(
+    current_quote_vol: float,
+    daily_ohlcv: pd.DataFrame,
+    lookback_start: int = 24,
+    lookback_end: int = 200,
+) -> float:
+    """
+    RVOL = current 24h quoteVolume / mean daily quoteVolume over [t-lookback_end : t-lookback_start].
+
+    Baseline excludes the most recent lookback_start days to avoid contamination
+    from a recent volume surge. Uses volume * close as quoteVolume proxy.
+    Returns 0.0 if insufficient data.
+    """
+    daily_qvol = daily_ohlcv["volume"] * daily_ohlcv["close"]
+    baseline = daily_qvol.iloc[-lookback_end:-lookback_start]
+    if len(baseline) < 10:
+        return 0.0
+    avg = float(baseline.mean())
+    if avg <= 0 or np.isnan(avg):
+        return 0.0
+    return current_quote_vol / avg
+
+
 def obv(close: pd.Series, volume: pd.Series) -> pd.Series:
     """On-Balance Volume: cumulative volume, +on up bars, -on down bars."""
     sign = np.sign(close.diff().fillna(0))

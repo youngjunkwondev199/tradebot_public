@@ -120,11 +120,8 @@ def main() -> None:
     # Build engine
     engine = build_engine(paper_mode, args.capital, args.universe)
 
-    # Load or refresh universe
-    if paper_mode:
-        engine.scanner.load_universe()
-    else:
-        engine.scanner.refresh_universe_from_volume()
+    # Load universe from Binance volume (works in both paper and live mode)
+    engine.scanner.refresh_universe_from_volume()
 
     # Live mode: sync open orders on startup
     if not paper_mode:

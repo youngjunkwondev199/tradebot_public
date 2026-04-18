@@ -2,10 +2,11 @@
 Candle-close scheduler for the live trading engine.
 
 Jobs:
-  run_1h_cycle()     — every hour at :01 UTC → supertrend signals
-  run_4h_cycle()     — at 00:01, 04:01, 08:01, 12:01, 16:01, 20:01 UTC → reversion signals
-  refresh_universe() — every Sunday at 00:30 UTC
-  daily_report()     — every day at 00:05 UTC
+  run_1h_cycle()  — every hour at :01 UTC → supertrend signals
+  run_4h_cycle()  — at 00:01, 04:01, 08:01, 12:01, 16:01, 20:01 UTC → reversion signals
+  daily_report()  — every day at 00:05 UTC
+
+Universe is refreshed dynamically at the start of every 1h and 4h cycle (top-20 by volume).
 """
 
 from __future__ import annotations
@@ -69,15 +70,40 @@ class TradingScheduler:
             max_instances=1, coalesce=True,
         )
         self._scheduler.add_job(
-            self.refresh_universe_job,
-            CronTrigger(day_of_week="sun", hour=0, minute=30),
-            id="universe_refresh", name="Weekly universe refresh",
-        )
-        self._scheduler.add_job(
             self.daily_report,
             CronTrigger(hour=0, minute=5),
             id="daily_report", name="Daily P&L report",
         )
+
+    # ── Helpers ───────────────────────────────────────────────────────────────
+
+    def _refresh_universe_for_cycle(self, label: str) -> list[str]:
+        """Fetch fresh top-N by volume. On failure, keeps previous universe."""
+        try:
+            return self.scanner.refresh_universe_from_volume()
+        except Exception as exc:
+            logger.error("%s: universe refresh failed (%s) — using previous (%d symbols)",
+                         label, exc, len(self.scanner.universe))
+            return self.scanner.universe
+
+    def _compute_rvol_map(self, entry_universe: set[str]) -> dict[str, float]:
+        """
+        Fetch 300 daily bars for entry_universe and compute per-symbol RVOL.
+
+        RVOL = current 24h quoteVolume / mean daily quoteVolume[t-200 : t-24]
+        Returns {symbol: rvol_val}; missing/failed symbols get 0.0.
+        """
+        from shared.indicators import relative_volume_24h
+        data_1d = self.scanner.scan("1d", symbols=list(entry_universe), n_bars=300)
+        rvol_map: dict[str, float] = {}
+        for sym in entry_universe:
+            qvol = self.scanner.current_quote_volumes.get(sym, 0.0)
+            daily_df = data_1d.get(sym)
+            if daily_df is not None and qvol > 0:
+                rvol_map[sym] = relative_volume_24h(qvol, daily_df)
+            else:
+                rvol_map[sym] = 0.0
+        return rvol_map
 
     # ── Main cycles ───────────────────────────────────────────────────────────
 
@@ -85,17 +111,21 @@ class TradingScheduler:
         t0 = time.monotonic()
         logger.info("=== 1h cycle start ===")
         try:
-            # Reconcile exchange positions before processing signals
             self.om.sync_positions_from_exchange()
 
-            data_1h = self.scanner.scan("1h")
+            entry_universe = set(self._refresh_universe_for_cycle("1h"))
+            held_symbols   = self.ps.get_held_symbols()
+            scan_set       = list(entry_universe | held_symbols)
+
+            data_1h  = self.scanner.scan("1h", symbols=scan_set)
+            rvol_map = self._compute_rvol_map(entry_universe)
             if not data_1h:
                 logger.warning("1h scan returned no data")
                 return
 
             entry_candidates: list[tuple[dict, float, pd.DataFrame]] = []
 
-            # Phase 1: management signals — process immediately for all symbols
+            # Phase 1: management signals — all symbols; entry only for entry_universe
             for symbol, ohlcv_1h in data_1h.items():
                 ohlcv_4h = self._cache_4h.get(symbol)
                 next_bar = {
@@ -113,11 +143,13 @@ class TradingScheduler:
                         logger.error("process_signal (mgmt) failed %s: %s", symbol, exc)
                         self._alert(f"ERROR {symbol}: {exc}")
 
-                # Phase 1b: collect entry candidates
-                result = self.router.evaluate_entry(symbol, ohlcv_1h, ohlcv_4h)
-                if result is not None:
-                    sig, rvol = result
-                    entry_candidates.append((sig, rvol, ohlcv_1h))
+                if symbol in entry_universe:
+                    result = self.router.evaluate_entry(
+                        symbol, ohlcv_1h, ohlcv_4h, rvol=rvol_map.get(symbol)
+                    )
+                    if result is not None:
+                        sig, rvol = result
+                        entry_candidates.append((sig, rvol, ohlcv_1h))
 
             # Phase 2: pick highest-RVOL entry candidate
             valid = [(s, r, df) for s, r, df in entry_candidates if r > 0.0]
@@ -156,16 +188,19 @@ class TradingScheduler:
         t0 = time.monotonic()
         logger.info("=== 4h cycle start ===")
         try:
-            # Reconcile exchange positions before processing signals
             self.om.sync_positions_from_exchange()
 
-            data_4h = self.scanner.scan("4h")
-            data_1h = self.scanner.scan("1h")
+            entry_universe = set(self._refresh_universe_for_cycle("4h"))
+            held_symbols   = self.ps.get_held_symbols()
+            scan_set       = list(entry_universe | held_symbols)
+
+            data_4h  = self.scanner.scan("4h", symbols=scan_set)
+            data_1h  = self.scanner.scan("1h", symbols=scan_set)
+            rvol_map = self._compute_rvol_map(entry_universe)
             if not data_4h:
                 logger.warning("4h scan returned no data")
                 return
 
-            # Refresh cache
             self._cache_4h = data_4h
 
             entry_candidates: list[tuple[dict, float, pd.DataFrame]] = []
@@ -194,10 +229,13 @@ class TradingScheduler:
                         logger.error("process_signal (mgmt) failed %s: %s", symbol, exc)
                         self._alert(f"ERROR {symbol}: {exc}")
 
-                result = self.router.evaluate_entry(symbol, ohlcv_1h, ohlcv_4h)
-                if result is not None:
-                    sig, rvol = result
-                    entry_candidates.append((sig, rvol, ohlcv_4h))
+                if symbol in entry_universe:
+                    result = self.router.evaluate_entry(
+                        symbol, ohlcv_1h, ohlcv_4h, rvol=rvol_map.get(symbol)
+                    )
+                    if result is not None:
+                        sig, rvol = result
+                        entry_candidates.append((sig, rvol, ohlcv_4h))
 
             # Phase 2: pick highest-RVOL entry candidate
             valid = [(s, r, df) for s, r, df in entry_candidates if r > 0.0]
@@ -229,12 +267,6 @@ class TradingScheduler:
         finally:
             elapsed = time.monotonic() - t0
             logger.info("=== 4h cycle done in %.1fs ===", elapsed)
-
-    def refresh_universe_job(self) -> None:
-        try:
-            self.scanner.refresh_universe_from_volume()
-        except Exception as exc:
-            logger.error("Universe refresh failed: %s", exc)
 
     def daily_report(self) -> None:
         try:

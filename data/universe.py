@@ -85,15 +85,19 @@ _STABLE_BASES = {
 
 
 def get_top_volume_n(exchange, n: int = 50) -> list[str]:
-    """
-    Return top-N Binance Futures symbols by 24h quote volume.
+    """Return top-N Binance Futures symbols by 24h quote volume."""
+    symbols, _ = get_top_volume_n_with_volumes(exchange, n)
+    return symbols
 
-    Args:
-        exchange: ccxt.binanceusdm instance (authenticated or public).
-        n:        Number of symbols to return.
+
+def get_top_volume_n_with_volumes(
+    exchange, n: int = 50
+) -> tuple[list[str], dict[str, float]]:
+    """
+    Return top-N Binance Futures symbols by 24h quote volume, plus their volumes.
 
     Returns:
-        List of plain USDT symbols e.g. ["BTCUSDT", "ETHUSDT", ...].
+        (symbols, quote_volumes) where quote_volumes is {symbol: 24h_quoteVolume_USDT}.
     """
     tickers = exchange.fetch_tickers()
     candidates: list[tuple[str, float]] = []
@@ -107,7 +111,8 @@ def get_top_volume_n(exchange, n: int = 50) -> list[str]:
         if vol > 0:
             candidates.append((base + "USDT", vol))
     candidates.sort(key=lambda x: x[1], reverse=True)
-    return [s for s, _ in candidates[:n]]
+    top = candidates[:n]
+    return [s for s, _ in top], {s: v for s, v in top}
 
 
 # back-compat alias

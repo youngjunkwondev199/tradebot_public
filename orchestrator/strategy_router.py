@@ -67,21 +67,25 @@ class StrategyRouter:
         symbol: str,
         ohlcv_1h: pd.DataFrame,
         ohlcv_4h: pd.DataFrame | None = None,
+        rvol: float | None = None,
     ) -> tuple[dict, float] | None:
         """
         Evaluate whether this symbol has a valid new entry signal.
 
         Returns (signal_dict, rvol) if an entry exists, else None.
-        RVOL is last bar's relative_volume(period=20) from 1h OHLCV.
-        NaN RVOL → 0.0 (caller filters these out).
+        If rvol is provided (pre-computed from 24h quoteVolume / daily baseline),
+        it is used directly. Otherwise falls back to 1h vol SMA-20.
         """
         import numpy as np
-        from shared.indicators import relative_volume as _rvol
 
-        rvol_series = _rvol(ohlcv_1h["volume"], period=20)
-        rvol_val = float(rvol_series.iloc[-1])
-        if np.isnan(rvol_val):
-            rvol_val = 0.0
+        if rvol is not None:
+            rvol_val = rvol
+        else:
+            from shared.indicators import relative_volume as _rvol
+            rvol_series = _rvol(ohlcv_1h["volume"], period=20)
+            rvol_val = float(rvol_series.iloc[-1])
+            if np.isnan(rvol_val):
+                rvol_val = 0.0
 
         in_bull_regime = st_edge(ohlcv_1h)
 

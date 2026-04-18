@@ -22,6 +22,7 @@ class MarketScanner:
     def __init__(self, universe_size: int = UNIVERSE_SIZE, exchange=None):
         self.universe_size = universe_size
         self.universe: list[str] = []
+        self.current_quote_volumes: dict[str, float] = {}  # populated by refresh_universe_from_volume
         self._exchange = exchange
 
     def refresh_universe(self) -> list[str]:
@@ -32,12 +33,15 @@ class MarketScanner:
         return self.universe
 
     def refresh_universe_from_volume(self) -> list[str]:
-        """Reload universe from Binance 24h volume ranking (live mode)."""
-        if self._exchange is None:
-            logger.warning("No exchange object — falling back to CoinGecko universe")
-            return self.refresh_universe()
-        from data.universe import get_top_volume_n
-        self.universe = get_top_volume_n(self._exchange, n=self.universe_size)
+        """Reload universe from Binance 24h volume ranking and store quoteVolumes."""
+        exchange = self._exchange
+        if exchange is None:
+            import ccxt
+            exchange = ccxt.binanceusdm({"enableRateLimit": True})
+        from data.universe import get_top_volume_n_with_volumes
+        self.universe, self.current_quote_volumes = get_top_volume_n_with_volumes(
+            exchange, n=self.universe_size
+        )
         logger.info("Volume universe refreshed: %d symbols", len(self.universe))
         return self.universe
 
@@ -55,15 +59,20 @@ class MarketScanner:
             logger.warning("Failed to fetch %s %s: %s", symbol, interval, exc)
             return None
 
-    def scan(self, interval: str, n_bars: int = FETCH_N_BARS) -> dict[str, pd.DataFrame]:
+    def scan(self, interval: str, n_bars: int = FETCH_N_BARS,
+             symbols: list[str] | None = None) -> dict[str, pd.DataFrame]:
         """
-        Fetch OHLCV for all universe symbols in parallel.
+        Fetch OHLCV for symbols in parallel.
 
-        Returns:
-            {symbol: ohlcv_df} — only includes symbols that fetched successfully.
+        Args:
+            symbols: If provided, scan exactly these symbols instead of self.universe.
+                     Used by the scheduler to include held coins that may have dropped
+                     out of the entry universe.
         """
-        if not self.universe:
+        targets = symbols if symbols is not None else self.universe
+        if not targets:
             self.load_universe()
+            targets = self.universe
 
         results: dict[str, pd.DataFrame] = {}
         failed: list[str] = []
@@ -71,7 +80,7 @@ class MarketScanner:
         with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as pool:
             futures = {
                 pool.submit(self.get_ohlcv, sym, interval, n_bars): sym
-                for sym in self.universe
+                for sym in targets
             }
             for future in as_completed(futures):
                 sym = futures[future]
@@ -83,5 +92,5 @@ class MarketScanner:
 
         if failed:
             logger.warning("Scan incomplete — failed symbols: %s", failed)
-        logger.info("Scanned %d/%d symbols (%s)", len(results), len(self.universe), interval)
+        logger.info("Scanned %d/%d symbols (%s)", len(results), len(targets), interval)
         return results
